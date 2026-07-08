@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - examples/*
+
+# pnpm v11：依赖生命周期脚本需在 allowBuilds 中显式声明（strictDepBuilds 默认为 true）
+allowBuilds:
+  core-js: true
+  core-js-pure: true
+  esbuild: true
+  nx: true

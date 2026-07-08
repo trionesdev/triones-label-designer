@@ -1,0 +1,29 @@
+{
+  "name": "root",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "clean": "lerna clean",
+    "check:types": "lerna run check:types --parallel",
+    "build": "lerna run build",
+    "preversion": "pnpm run build",
+    "version:beta": "lerna version prerelease --preid beta",
+    "release": "lerna publish --registry=https://registry.npmjs.org/",
+    "publishOnly": "lerna publish --ignore-scripts --registry=https://registry.npmjs.org/",
+    "publish": "pnpm run build && pnpm run publishOnly",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,css,less}\""
+  },
+  "devDependencies": {
+    "lerna": "^9.0.7"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.0.9",
+      "onFail": "download"
+    }
+  }
+}

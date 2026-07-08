@@ -1,0 +1,30 @@
+{
+  "name": "@trionesdev/label-designer",
+  "version": "1.0.0",
+  "description": "triones label designer",
+  "module": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "father dev",
+    "build": "father build",
+    "check:types": "tsc --noEmit",
+    "prepublishOnly": "father doctor && npm run build",
+    "publishOnly": "npm publish --ignore-scripts --registry=https://registry.npmjs.org/"
+  },
+  "keywords": [],
+  "authors": [
+    "bane@moensun.com"
+  ],
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "father": "^4.5.3",
+    "typescript": "^5.8.3"
+  }
+}
