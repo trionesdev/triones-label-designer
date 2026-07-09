@@ -1,14 +1,15 @@
-import {FC, PropsWithChildren, useEffect, useRef, useState} from "react";
+import { FC, PropsWithChildren, useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import React from "react";
-import {Circle, Group, Layer, Rect, Stage, Text, Transformer} from "react-konva";
+import { Circle, Group, Layer, Rect, Stage, Text, Transformer } from "react-konva";
 import Konva from "konva";
+
 
 const Widget = styled.div`
   flex: 1;
 `
 
-export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
+export const ViewportWidget: FC<PropsWithChildren> = ({ children }) => {
   const ref = useRef<HTMLDivElement>(null)
   const textRef = useRef<Konva.Text>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
@@ -42,7 +43,7 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
     transformerRef.current?.forceUpdate()
   }
 
-  return <Widget ref={ ref}>
+  return <Widget ref={ref}>
     <Stage width={500} height={500} onMouseDown={handleStageMouseDown}>
       <Layer>
         <Text
@@ -76,6 +77,30 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
           fill="green"
           draggable
         />
+        <Group
+          x={200}
+          y={100}
+          draggable
+          onClick={() => {
+            console.log("click")
+            setTextSelected(true)
+          }}
+          onDragEnd={(e) => {
+            const node = e.target
+            console.log({
+              x: node.x(),
+              y: node.y(),
+              absolute: node.getAbsolutePosition(),
+            })
+          }}
+        >
+          <Circle
+
+            radius={50}
+            fill="blue"
+
+          />
+        </Group>
       </Layer>
     </Stage>
 
