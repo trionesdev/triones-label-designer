@@ -7,7 +7,8 @@
     "baseUrl": "./",
     "lib": ["ES2023"],
     "module": "ESNext",
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    "jsx": "react"
   },
   "include": ["src"]
 }
