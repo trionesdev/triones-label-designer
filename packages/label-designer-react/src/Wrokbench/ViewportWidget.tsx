@@ -1,8 +1,10 @@
 import { FC, PropsWithChildren, useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import React from "react";
-import { Circle, Group, Layer, Rect, Stage, Text, Transformer } from "react-konva";
+import { Circle, Group, Layer, Rect, Stage } from "react-konva";
 import Konva from "konva";
+import {ResourceWrapper} from "../resources/resource-wrapper/ResourceWrapper";
+import Text from "../resources/text";
 
 
 const Widget = styled.div`
@@ -46,21 +48,21 @@ export const ViewportWidget: FC<PropsWithChildren> = ({ children }) => {
   return <Widget ref={ref}>
     <Stage width={500} height={500} onMouseDown={handleStageMouseDown}>
       <Layer>
-        <Text
-          ref={textRef}
-          text="Try to drag shapes"
-          fontSize={15}
-          width={150}
-          height={40}
-          align="center"
-          verticalAlign="middle"
-          wrap="word"
-          draggable
-          onClick={() => setTextSelected(true)}
-          onTap={() => setTextSelected(true)}
-          onTransform={handleTextTransform}
-        />
-        {textSelected && <Transformer ref={transformerRef} />}
+        {/*<Text*/}
+        {/*  ref={textRef}*/}
+        {/*  text="Try to drag shapes"*/}
+        {/*  fontSize={15}*/}
+        {/*  width={150}*/}
+        {/*  height={40}*/}
+        {/*  align="center"*/}
+        {/*  verticalAlign="middle"*/}
+        {/*  wrap="word"*/}
+        {/*  draggable*/}
+        {/*  onClick={() => setTextSelected(true)}*/}
+        {/*  onTap={() => setTextSelected(true)}*/}
+        {/*  onTransform={handleTextTransform}*/}
+        {/*/>*/}
+        {/*{textSelected && <Transformer ref={transformerRef} />}*/}
         <Rect
           x={20}
           y={50}
@@ -77,30 +79,13 @@ export const ViewportWidget: FC<PropsWithChildren> = ({ children }) => {
           fill="green"
           draggable
         />
-        <Group
-          x={200}
-          y={100}
-          draggable
-          onClick={() => {
-            console.log("click")
-            setTextSelected(true)
-          }}
-          onDragEnd={(e) => {
-            const node = e.target
-            console.log({
-              x: node.x(),
-              y: node.y(),
-              absolute: node.getAbsolutePosition(),
-            })
-          }}
-        >
+        <ResourceWrapper>
           <Circle
-
             radius={50}
             fill="blue"
-
           />
-        </Group>
+        </ResourceWrapper>
+<Text text={"text"} />
       </Layer>
     </Stage>
 

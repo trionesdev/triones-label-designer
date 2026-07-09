@@ -2,7 +2,7 @@ import {Text as KonvaText} from 'react-konva';
 import {LdFC} from "../../types";
 import React from "react";
 import Konva from "konva";
-import TextConfig = Konva.TextConfig;
+import ResourceWrapper from "../resource-wrapper";
 
 export const TextSchema = {
   type: 'text',
@@ -34,8 +34,10 @@ export const TextSchema = {
   }
 }
 
-type TextProps = Omit<TextConfig, 'draggable'>
+type TextProps = {text: string}
 
 export const Text: LdFC<TextProps> = ({...props}) => {
-  return <KonvaText draggable={true} text={props.text}/>
+  return <ResourceWrapper>
+    <KonvaText   text={props.text}/>
+  </ResourceWrapper>
 }

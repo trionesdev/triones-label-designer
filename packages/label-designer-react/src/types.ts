@@ -4,6 +4,6 @@ export interface IResource{
   name: string;
 }
 
-export type LDFC<P = {}> = React.FC<P> & {
+export type LdFC<P = {}> = React.FC<P> & {
   Resource?: IResource[];
 };
