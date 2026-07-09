@@ -1,1 +1,5 @@
-export const LABEL_DESIGNER_VERSION = '1.0.0';
+export * from './LabelDesigner';
+export * from "./StudioPanel"
+export * from "./ResourcesPanel"
+export * from './Wrokbench';
+
