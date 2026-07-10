@@ -1,8 +1,9 @@
 import {Text as KonvaText} from 'react-konva';
 import {LdFC} from "../../types";
 import React from "react";
-import Konva from "konva";
 import ResourceWrapper from "../resource-wrapper";
+import {ResourceWrapperProps} from "../resource-wrapper/ResourceWrapper";
+import {useResourceContext} from "../resource-wrapper/useResourceContext";
 
 export const TextSchema = {
   type: 'text',
@@ -34,10 +35,21 @@ export const TextSchema = {
   }
 }
 
-type TextProps = {text: string}
+type TextProps = ResourceWrapperProps & { text: string }
 
-export const Text: LdFC<TextProps> = ({...props}) => {
-  return <ResourceWrapper>
-    <KonvaText   text={props.text}/>
-  </ResourceWrapper>
+export const Text: LdFC<TextProps> = ({text, width = 150, height = 40, ...props}) => {
+  const {box} = useResourceContext()
+  return (
+    <ResourceWrapper {...props} width={width} height={height}>
+      <KonvaText
+        width={box?.width}
+        height={box?.height}
+        text={text}
+        fontSize={15}
+        align="center"
+        verticalAlign="middle"
+        wrap="word"
+      />
+    </ResourceWrapper>
+  )
 }
