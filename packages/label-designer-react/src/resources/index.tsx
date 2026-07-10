@@ -1,5 +1,6 @@
-import {default as ResourceWrapper} from "./resource-wrapper"
 import {default as Text} from "./text"
 import {default as Rect} from "./rect"
 import {default as Circle} from "./circle"
 import {default as Line} from "./line"
+import {default as Qrcode} from "./qrcode"
+import {default as Barcode} from "./barcode"

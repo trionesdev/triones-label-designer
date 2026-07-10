@@ -6,6 +6,8 @@ import Line from "../resources/line";
 import Text from "../resources/text";
 import Rect from "../resources/rect";
 import Circle from "../resources/circle";
+import Qrcode from "../resources/qrcode";
+import Barcode from "../resources/barcode";
 
 
 const Widget = styled.div`
@@ -24,13 +26,15 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
 
 
   return <Widget ref={ref}>
-    <Stage width={500} height={500} onMouseDown={handleStageMouseDown}>
+    <Stage width={1000} height={800} onMouseDown={handleStageMouseDown}>
       <Layer offsetX={-100} offsetY={-100}>
-        <KonvaRect x={0} y={0} width={500} height={500} fill="white"></KonvaRect>
+        <KonvaRect x={0} y={0} width={1000} height={800} fill="white"></KonvaRect>
         <Text text={"ssss"}/>
         <Line/>
         <Rect/>
         <Circle/>
+        <Qrcode value="https://example.com"/>
+        <Barcode value="1234567890"/>
       </Layer>
       <Layer>
       </Layer>
