@@ -1,10 +1,12 @@
-import {ResourceWrapperProps} from "../resource-wrapper/ResourceWrapper";
 import {LdFC} from "../../types";
 import {Group, Rect as KonvaRect, Transformer} from "react-konva";
 import React, {useEffect, useRef, useState} from "react";
 import Konva from "konva";
 
-type RectProps = ResourceWrapperProps
+type RectProps = {
+  width?: number,
+  height?: number
+}
 
 export const Rect: LdFC<RectProps> = ({width = 100, height = 100, ...props}) => {
   const groupRef = useRef<Konva.Group>(null)

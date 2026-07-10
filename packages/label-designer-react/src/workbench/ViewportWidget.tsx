@@ -2,6 +2,7 @@ import React, {FC, PropsWithChildren, useRef} from "react";
 import styled from "@emotion/styled";
 import {Layer, Rect as KonvaRect, Stage} from "react-konva";
 import Konva from "konva";
+
 import Line from "../resources/line";
 import Text from "../resources/text";
 import Rect from "../resources/rect";
@@ -32,11 +33,11 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
         <KonvaRect x={0} y={0} width={1000} height={800} fill="white"></KonvaRect>
         <Text text={"ssss"}/>
         <Line/>
-        <Rect/>
+        {/* <Rect/>
         <Circle/>
         <Qrcode value="https://example.com"/>
         <Barcode value="1234567890"/>
-        <Image/>
+        <Image/> */}
       </Layer>
       <Layer>
       </Layer>
