@@ -8,6 +8,7 @@ import Rect from "../resources/rect";
 import Circle from "../resources/circle";
 import Qrcode from "../resources/qrcode";
 import Barcode from "../resources/barcode";
+import Image from "../resources/image";
 
 
 const Widget = styled.div`
@@ -35,6 +36,7 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
         <Circle/>
         <Qrcode value="https://example.com"/>
         <Barcode value="1234567890"/>
+        <Image/>
       </Layer>
       <Layer>
       </Layer>

@@ -1,0 +1,76 @@
+import {LdFC} from "../../types";
+import {Group, Image as KonvaImage, Transformer} from "react-konva";
+import React, {useEffect, useRef, useState} from "react";
+import Konva from "konva";
+import {DEFAULT_IMAGE_SRC} from "./defaultImageSrc";
+import {useImageSource} from "./useImageSource";
+
+export const ImageSchema = {
+  type: 'image',
+  title: '图片',
+  properties: {
+    src: {
+      type: 'string',
+      title: '图片地址',
+      default: DEFAULT_IMAGE_SRC
+    },
+  }
+}
+
+type ImageProps = { width?: number, height?: number, src?: string }
+
+export const Image: LdFC<ImageProps> = ({
+                                          width = 200,
+                                          height = 150,
+                                          src = DEFAULT_IMAGE_SRC,
+                                        }) => {
+  const groupRef = useRef<Konva.Group>(null)
+  const transformerRef = useRef<Konva.Transformer>(null)
+  const [box, setBox] = useState<{ width: number, height: number }>({
+    width,
+    height,
+  })
+  const image = useImageSource(src)
+
+  const handleTransform = () => {
+    const group = groupRef.current
+    if (!group) return
+
+    const scaleX = group.scaleX()
+    const scaleY = group.scaleY()
+
+    setBox(prev => ({
+      width: Math.max(20, prev.width * scaleX),
+      height: Math.max(20, prev.height * scaleY),
+    }))
+
+    group.scaleX(1)
+    group.scaleY(1)
+    transformerRef.current?.forceUpdate()
+  }
+
+  useEffect(() => {
+    if (transformerRef.current && groupRef.current) {
+      transformerRef.current.nodes([groupRef.current])
+      transformerRef.current.getLayer()?.batchDraw()
+    }
+  }, [box, image])
+
+  return (
+    <>
+      <Group ref={groupRef} draggable onTransform={handleTransform}>
+        {image && (
+          <KonvaImage
+            image={image as Konva.ImageConfig['image']}
+            width={box.width}
+            height={box.height}
+          />
+        )}
+      </Group>
+      <Transformer
+        ref={transformerRef}
+        rotateEnabled={false}
+      />
+    </>
+  )
+}
