@@ -1,0 +1,53 @@
+import {ResourceWrapperProps} from "../resource-wrapper/ResourceWrapper";
+import {LdFC} from "../../types";
+import React, {useEffect, useRef, useState} from "react";
+import Konva from "konva";
+import {Group, Circle as KonvaCircle, Transformer} from "react-konva";
+
+type RectProps = ResourceWrapperProps
+
+export const Circle: LdFC<RectProps> = ({width = 100, height = 100, ...props}) => {
+  const groupRef = useRef<Konva.Group>(null)
+  const transformerRef = useRef<Konva.Transformer>(null)
+  const [box, setBox] = useState<{ width: number, height: number }>({
+    width,
+    height,
+  })
+
+  const handleTransform = () => {
+    const group = groupRef.current
+    if (!group) return
+
+    const scaleX = group.scaleX()
+    const scaleY = group.scaleY()
+
+    setBox(prev => ({
+      width: Math.max(20, prev.width * scaleX),
+      height: Math.max(20, prev.height * scaleY),
+    }))
+
+    group.scaleX(1)
+    group.scaleY(1)
+    transformerRef.current?.forceUpdate()
+  }
+
+  useEffect(() => {
+    if (transformerRef.current && groupRef.current) {
+      transformerRef.current.nodes([groupRef.current])
+      transformerRef.current.getLayer()?.batchDraw()
+    }
+  }, [box])
+
+  return (
+    <>
+      <Group ref={groupRef} draggable onTransform={handleTransform}>
+        <KonvaCircle stroke={"black"} strokeWidth={2} width={box.width}
+                   height={box.height}/>
+      </Group>
+      < Transformer
+        ref={transformerRef}
+        rotateEnabled={false}
+      />
+    </>
+  )
+}
