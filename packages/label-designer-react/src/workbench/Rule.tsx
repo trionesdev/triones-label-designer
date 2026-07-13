@@ -118,12 +118,12 @@ export const Rule: FC<RuleProps> = ({width, height, offsetX = 0, offsetY = 0}) =
               <Line
                 points={[RULER_SIZE, y, RULER_SIZE - size, y]}
                 stroke={canvasPos === 0 ? ORIGIN_COLOR : TICK_COLOR}
-                strokeWidth={1}
+                strokeWidth={0.5}
               />
               {label !== undefined && y >= RULER_SIZE && (
                 <Text
                   x={4}
-                  y={y-2}
+                  y={y - 2}
                   text={label}
                   fontSize={10}
                   fill={LABEL_COLOR}
@@ -136,7 +136,11 @@ export const Rule: FC<RuleProps> = ({width, height, offsetX = 0, offsetY = 0}) =
         })}
       </Group>
 
-      <Text x={1} y={1} text="mm" fontSize={7} fill={LABEL_COLOR}/>
+      <Group x={0} y={0}>
+        <Rect x={0} y={0} width={RULER_SIZE} height={RULER_SIZE} fill={RULER_BG}/>
+        <Text height={RULER_SIZE} width={RULER_SIZE} text="mm" fontSize={10} verticalAlign={"middle"} align={"center"}
+              fill={LABEL_COLOR}/>
+      </Group>
     </Layer>
   )
 }

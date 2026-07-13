@@ -46,10 +46,10 @@ export const Rect: LdFC<RectProps> = ({width = 100, height = 100, ...props}) => 
         <KonvaRect stroke={"black"} strokeWidth={2} width={box.width}
                    height={box.height}/>
       </Group>
-      < Transformer
-        ref={transformerRef}
-        rotateEnabled={false}
-      />
+      {/*< Transformer*/}
+      {/*  ref={transformerRef}*/}
+      {/*  rotateEnabled={false}*/}
+      {/*/>*/}
     </>
   )
 }

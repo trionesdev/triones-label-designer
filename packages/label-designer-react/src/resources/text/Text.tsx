@@ -75,7 +75,6 @@ export const Text: LdFC<TextProps> = ({text, ...props}) => {
     <>
       <Group ref={groupRef}
              draggable
-
              onTransform={handleTransform}
       >
         <KonvaText
@@ -88,10 +87,10 @@ export const Text: LdFC<TextProps> = ({text, ...props}) => {
           wrap="word"
         />
       </Group>
-      <Transformer
-        ref={transformerRef}
-        rotateEnabled={false}
-      />
+      {/*<Transformer*/}
+      {/*  ref={transformerRef}*/}
+      {/*  rotateEnabled={false}*/}
+      {/*/>*/}
     </>
   )
 }
