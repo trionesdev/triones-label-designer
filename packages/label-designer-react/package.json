@@ -38,6 +38,8 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@formily/reactive": "^2.3.7",
+    "@formily/reactive-react": "^2.3.7",
     "@types/lodash-es": "^4.17.12",
     "jsbarcode": "^3.12.3",
     "konva": "^10.3.0",
