@@ -10,6 +10,7 @@ import Circle from "../resources/circle";
 import Qrcode from "../resources/qrcode";
 import Barcode from "../resources/barcode";
 import Image from "../resources/image";
+import {Rule} from "./Rule";
 
 
 const Widget = styled.div`
@@ -39,8 +40,7 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
         <Barcode value="1234567890"/>
         <Image/> */}
       </Layer>
-      <Layer>
-      </Layer>
+      <Rule width={1000} height={800} offsetX={-100} offsetY={-100}/>
     </Stage>
 
 
