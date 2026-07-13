@@ -23,7 +23,7 @@ export const TreeNodeWidget: FC<TreeNodeWidgetProps> = ({treeNode}) => {
       }
     };
     const renderProps = () => {
-      const componentProps = treeNode.schema['component-props']
+      const componentProps = treeNode.schema?.['component-props'] || {};
       return {
         key: treeNode.id,
         ...componentProps

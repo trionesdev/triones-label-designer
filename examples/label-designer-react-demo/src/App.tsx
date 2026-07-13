@@ -1,6 +1,6 @@
 import './App.css'
+import type { ILdSchema } from "@trionesdev/label-designer-react";
 import {
-  ILdSchema,
   LabelDesigner,
   StudioPanel,
   ResourcesPanel,
