@@ -1,4 +1,4 @@
-import React, {FC, PropsWithChildren, useRef} from "react";
+import React, {FC, PropsWithChildren, useEffect, useRef} from "react";
 import styled from "@emotion/styled";
 import {Layer, Rect as KonvaRect, Stage} from "react-konva";
 import Konva from "konva";
@@ -28,9 +28,10 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
   }
 
 
+
   return <Widget ref={ref}>
-    <Stage width={1000} height={800} onMouseDown={handleStageMouseDown}>
-      <Layer offsetX={-100} offsetY={-100}>
+    <Stage width={ref.current?.clientWidth } height={800} onMouseDown={handleStageMouseDown}>
+      <Layer offsetX={-200} offsetY={-200}>
         <KonvaRect x={0} y={0} width={1000} height={800} fill="white"></KonvaRect>
         <Text text={"ssss"}/>
         <Line/>
@@ -40,7 +41,7 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
         <Barcode value="1234567890"/>
         <Image/> */}
       </Layer>
-      <Rule width={1000} height={800} offsetX={-100} offsetY={-100}/>
+      <Rule width={1000} height={800} offsetX={-200} offsetY={-200}/>
     </Stage>
 
 
