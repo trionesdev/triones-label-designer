@@ -1,21 +1,53 @@
 import './App.css'
 import {
+  ILdSchema,
   LabelDesigner,
   StudioPanel,
   ResourcesPanel,
   WorkbenchPanel,
-  ViewportWidget
+  ViewportWidget,
+  LabelCanvas,
+  Text,
+  Rect
 } from "@trionesdev/label-designer-react";
+import {useEffect, useState} from "react";
+
 
 function App() {
 
+  const [data, setData] = useState<ILdSchema>()
+
+  useEffect(() => {
+      setData( {
+        'component-name': 'LabelCanvas',
+        'component-props': {
+          width: 1000,
+          height: 600,
+        },
+        children: [
+          {
+            'component-name': 'Text',
+            'component-props': {
+              text: 'sss'
+            }
+          },
+          {
+            'component-name': 'Rect',
+            'component-props': {
+              width: 100,
+              height: 100
+            }
+          }
+        ]
+      })
+  }, []);
 
   return (
     <>
-      <LabelDesigner>
+      <LabelDesigner value={data}>
         <StudioPanel>
           <ResourcesPanel></ResourcesPanel>
-          <WorkbenchPanel>
+          <WorkbenchPanel components={{LabelCanvas,Text,Rect}}>
             <ViewportWidget></ViewportWidget>
           </WorkbenchPanel>
         </StudioPanel>

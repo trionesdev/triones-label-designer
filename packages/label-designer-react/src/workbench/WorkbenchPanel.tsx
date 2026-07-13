@@ -4,7 +4,7 @@ import {LdFC} from "../types";
 import {WorkbenchContext} from "../context/WorkbenchContext";
 
 type WorkbenchPanelProps = {
-  components: Record<string, LdFC>
+  components: Record<string, LdFC<any>>
 }
 
 const Panel = styled.div`

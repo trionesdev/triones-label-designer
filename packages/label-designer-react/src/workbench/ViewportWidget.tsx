@@ -6,6 +6,8 @@ import Text from "../resources/text";
 import Rect from "../resources/rect";
 import {Rule} from "./Rule";
 import LabelCanvas from "../resources/label-canvas";
+import {TreeNodeWidget} from "../TreeNodeWidget";
+import {useLabelDesigner} from "../hooks";
 
 
 const Widget = styled.div`
@@ -14,6 +16,7 @@ const Widget = styled.div`
 `
 
 export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
+  const tree = useLabelDesigner()!.tree
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({width: 0, height: 0})
 
@@ -36,15 +39,16 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
 
     }
   }
-
+console.log(tree)
   return <Widget ref={ref}>
     {size.width > 0 && size.height > 0 && (
       <Stage width={size.width} height={size.height} onMouseDown={handleStageMouseDown}>
         <Layer offsetX={-200} offsetY={-200}>
-          <LabelCanvas width={1000} height={600}>
-            <Text key={'1222'} text={"sss"}/>
-            <Rect/>
-          </LabelCanvas>
+          {/*<LabelCanvas width={1000} height={600}>*/}
+          {/*  <Text key={'1222'} text={"sss"}/>*/}
+          {/*  <Rect/>*/}
+          {/*</LabelCanvas>*/}
+          <TreeNodeWidget treeNode={tree}/>
         </Layer>
         <Rule width={size.width} height={size.height} offsetX={-200} offsetY={-200}/>
       </Stage>

@@ -1,25 +1,61 @@
+import {ILdSchema} from "./LdSchema";
+
 const createId = () => globalThis.crypto.randomUUID()
 
-export interface ITreeNode{
-  id?:string
-  componentName:string
-  schema:any
-  children?:TreeNode[]
+export interface ITreeNode {
+  id?: string
+  componentName: string
+  schema: ILdSchema
+  children?: ITreeNode[]
 }
 
 export class TreeNode {
-  id?:string
+  id?: string
+  parent?: TreeNode;
+  root?: TreeNode;
   componentName!: string
-  schema:any
-  children?:TreeNode[]
+  schema!: ILdSchema
+  children?: TreeNode[]
 
-  constructor(node:ITreeNode) {
+  constructor(node: ITreeNode, parent?: TreeNode) {
     if (node instanceof TreeNode) {
       return node;
     }
     this.id = node.id || createId()
     this.componentName = node.componentName
     this.schema = node.schema
+    if (parent) {
+      this.root = parent?.root;
+      this.parent = parent;
+    } else {
+      this.root = this;
+      this.parent = undefined;
+    }
 
+    if (node) {
+      this.from(node);
+    }
+
+  }
+
+  from(node: ITreeNode) {
+    if (!node) return;
+
+    if (node.id && node.id !== this.id) {
+      // TreeNodes.delete(this.id);
+      // TreeNodes.set(node.id, this);
+      this.id = node.id;
+    }
+    if (node.componentName) {
+      this.componentName = node.componentName;
+    }
+    this.schema = node.schema ?? {};
+
+    if (node.children) {
+      this.children =
+        node.children?.map?.((node) => {
+          return new TreeNode(node, this);
+        }) || [];
+    }
   }
 }

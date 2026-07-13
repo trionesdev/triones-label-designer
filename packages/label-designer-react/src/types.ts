@@ -1,11 +1,11 @@
 import React from "react";
-import {ILdSchema} from "./ILdSchema";
+import {LdSchema} from "./LdSchema";
 import {TreeNode} from "./TreeNode";
 
 export interface IResource {
   name: string;
   icon?: string;
-  schema?: ILdSchema,
+  schema?: LdSchema,
   designerProps?: {
     propsSchema?: any
     defaultProps?: any

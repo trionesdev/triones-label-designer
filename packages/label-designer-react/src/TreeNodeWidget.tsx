@@ -13,7 +13,6 @@ export const TreeNodeWidget: FC<TreeNodeWidgetProps> = ({treeNode}) => {
 
   const handleRender = () => {
     const Component = components?.[treeNode.componentName];
-
     const renderChildren = () => {
       if (size(treeNode.children) > 0) {
         return treeNode.children!.map((item, index) => {
@@ -24,10 +23,10 @@ export const TreeNodeWidget: FC<TreeNodeWidgetProps> = ({treeNode}) => {
       }
     };
     const renderProps = () => {
+      const componentProps = treeNode.schema['component-props']
       return {
         key: treeNode.id,
-
-        schema: treeNode.schema,
+        ...componentProps
       };
     };
 
@@ -46,6 +45,6 @@ export const TreeNodeWidget: FC<TreeNodeWidgetProps> = ({treeNode}) => {
 
 
   return <TreeNodeContext.Provider value={treeNode}>
-
+    {handleRender()}
   </TreeNodeContext.Provider>
 }
