@@ -1,15 +1,9 @@
 import React, {FC, PropsWithChildren, useEffect, useRef, useState} from "react";
 import styled from "@emotion/styled";
-import {Group, Layer, Rect as KonvaRect, Stage, Transformer} from "react-konva";
+import {Layer, Rect as KonvaRect, Stage, Transformer} from "react-konva";
 import Konva from "konva";
-
-import Line from "../resources/line";
 import Text from "../resources/text";
 import Rect from "../resources/rect";
-import Circle from "../resources/circle";
-import Qrcode from "../resources/qrcode";
-import Barcode from "../resources/barcode";
-import Image from "../resources/image";
 import {Rule} from "./Rule";
 
 
