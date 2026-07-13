@@ -1,10 +1,12 @@
-import {ResourceWrapperProps} from "../resource-wrapper/ResourceWrapper";
 import {LdFC} from "../../types";
 import React, {useEffect, useRef, useState} from "react";
 import Konva from "konva";
 import {Group, Circle as KonvaCircle, Transformer} from "react-konva";
 
-type RectProps = ResourceWrapperProps
+type RectProps = {
+  width?: number;
+  height?: number;
+}
 
 export const Circle: LdFC<RectProps> = ({width = 100, height = 100, ...props}) => {
   const groupRef = useRef<Konva.Group>(null)
@@ -42,7 +44,7 @@ export const Circle: LdFC<RectProps> = ({width = 100, height = 100, ...props}) =
     <>
       <Group ref={groupRef} draggable onTransform={handleTransform}>
         <KonvaCircle stroke={"black"} strokeWidth={2} width={box.width}
-                   height={box.height}/>
+                     height={box.height}/>
       </Group>
       < Transformer
         ref={transformerRef}

@@ -1,4 +1,3 @@
-import {ResourceWrapperProps} from "../resource-wrapper/ResourceWrapper";
 import {LdFC} from "../../types";
 import {Group, Rect as KonvaRect, Transformer} from "react-konva";
 import React, {useEffect, useMemo, useRef, useState} from "react";
@@ -17,13 +16,17 @@ export const QrcodeSchema = {
   }
 }
 
-type QrcodeProps = ResourceWrapperProps & { value?: string }
+type QrcodeProps = {
+  width?: number
+  height?: number
+  value?: string
+}
 
 export const Qrcode: LdFC<QrcodeProps> = ({
-  width = 100,
-  height = 100,
-  value = 'https://example.com',
-}) => {
+                                            width = 100,
+                                            height = 100,
+                                            value = 'https://example.com',
+                                          }) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
@@ -49,7 +52,7 @@ export const Qrcode: LdFC<QrcodeProps> = ({
   }
 
   const modules = useMemo(() => {
-    const qr = QRCode.create(value, { errorCorrectionLevel: 'M' })
+    const qr = QRCode.create(value, {errorCorrectionLevel: 'M'})
     const count = qr.modules.size
     const cellWidth = box.width / count
     const cellHeight = box.height / count

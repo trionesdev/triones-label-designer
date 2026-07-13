@@ -1,9 +1,6 @@
 import {Group, Text as KonvaText, Transformer} from 'react-konva';
 import {LdFC} from "../../types";
 import React, {useEffect, useRef, useState} from "react";
-import ResourceWrapper from "../resource-wrapper";
-import {ResourceWrapperProps} from "../resource-wrapper/ResourceWrapper";
-import {useResourceContext} from "../resource-wrapper/useResourceContext";
 import Konva from "konva";
 
 export const TextSchema = {
@@ -36,7 +33,11 @@ export const TextSchema = {
   }
 }
 
-type TextProps = ResourceWrapperProps & { text: string }
+type TextProps = {
+  width?: number
+  height?: number
+  text: string
+}
 
 export const Text: LdFC<TextProps> = ({text, ...props}) => {
   const groupRef = useRef<Konva.Group>(null)

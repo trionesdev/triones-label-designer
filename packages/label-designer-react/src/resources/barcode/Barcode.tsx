@@ -1,4 +1,4 @@
-import {ResourceWrapperProps} from "../resource-wrapper/ResourceWrapper";
+
 import {LdFC} from "../../types";
 import {Group, Rect as KonvaRect, Transformer} from "react-konva";
 import React, {useEffect, useMemo, useRef, useState} from "react";
@@ -22,7 +22,9 @@ export const BarcodeSchema = {
   }
 }
 
-type BarcodeProps = ResourceWrapperProps & {
+type BarcodeProps =  {
+  width?: number
+  height?: number
   value?: string
   format?: string
 }

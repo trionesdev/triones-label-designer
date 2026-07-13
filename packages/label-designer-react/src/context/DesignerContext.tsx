@@ -1,7 +1,7 @@
 import {createContext} from "react";
 import {IResource} from "../types";
 
-interface DesignerContextValue {
+export interface DesignerContextValue {
   resources?: Record<string, IResource>
   registerResource?: (resource: IResource) => void
 }
