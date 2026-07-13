@@ -18,3 +18,7 @@ export interface IResource {
 export type LdFC<P = {}> = React.FC<P> & {
   Resource?: IResource[];
 };
+
+export interface IDesignerComponents {
+  [key: string]: LdFC<any>;
+}

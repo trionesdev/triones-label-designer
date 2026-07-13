@@ -9,7 +9,7 @@ export class LabelDesignerEngine {
 
   constructor(args: ILabelDesignerEngine) {
     this.tree = args.tree || new TreeNode({
-      componentName: 'label-canvas',
+      componentName: 'LabelCanvas',
       schema: {
         width: 1000,
         height: 600,

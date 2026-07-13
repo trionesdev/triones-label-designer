@@ -1,9 +1,10 @@
 import React, {FC, PropsWithChildren} from "react"
 import styled from "@emotion/styled";
 import {LdFC} from "../types";
+import {WorkbenchContext} from "../context/WorkbenchContext";
 
 type WorkbenchPanelProps = {
-  components:Record<string, LdFC>
+  components: Record<string, LdFC>
 }
 
 const Panel = styled.div`
@@ -13,6 +14,9 @@ const Panel = styled.div`
   flex-direction: column;
 `
 
-export const WorkbenchPanel: FC<PropsWithChildren<WorkbenchPanelProps>> = ({children}) => {
-  return <Panel>{children}</Panel>
+export const WorkbenchPanel: FC<PropsWithChildren<WorkbenchPanelProps>> = ({children, components}) => {
+  return <WorkbenchContext.Provider
+    value={{components: components}}>
+    <Panel>{children}</Panel>
+  </WorkbenchContext.Provider>
 }

@@ -1,8 +1,51 @@
 import {TreeNode} from "./TreeNode";
+import {TreeNodeContext} from "./context/TreeNodeContext";
+import {FC} from "react";
+import {useWorkbench} from "./hooks/useWorkbench";
+import React from "react";
+import {size} from "lodash-es";
 
-type TreeNodeWidgetProps={
+type TreeNodeWidgetProps = {
   treeNode: TreeNode
 }
-export const TreeNodeWidget = () => {
+export const TreeNodeWidget: FC<TreeNodeWidgetProps> = ({treeNode}) => {
+  const {components} = useWorkbench()
 
+  const handleRender = () => {
+    const Component = components?.[treeNode.componentName];
+
+    const renderChildren = () => {
+      if (size(treeNode.children) > 0) {
+        return treeNode.children!.map((item, index) => {
+          return <TreeNodeWidget key={index} treeNode={item}/>;
+        });
+      } else {
+        return [];
+      }
+    };
+    const renderProps = () => {
+      return {
+        key: treeNode.id,
+
+        schema: treeNode.schema,
+      };
+    };
+
+    if (Component) {
+      return React.createElement(
+        Component,
+        renderProps(),
+        ...renderChildren(),
+      );
+    } else {
+      if (size(treeNode.children) > 0) {
+        return <>{renderChildren()}</>;
+      }
+    }
+  };
+
+
+  return <TreeNodeContext.Provider value={treeNode}>
+
+  </TreeNodeContext.Provider>
 }
