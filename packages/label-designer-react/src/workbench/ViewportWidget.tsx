@@ -43,10 +43,6 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
     }
   }
 
-  useEffect(() => {
-    trRef.current?.nodes(['1222']);
-  }, []);
-
   return <Widget ref={ref}>
     {size.width > 0 && size.height > 0 && (
       <Stage width={size.width} height={size.height} onMouseDown={handleStageMouseDown}>

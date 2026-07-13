@@ -56,10 +56,6 @@ export const Line: LdFC<DashedLineProps> = ({
   const [x1, y1, x2, y2] = points
   const relX = x2 - x1
   const relY = y2 - y1
-  const bgX = Math.min(0, relX) - BG_PADDING
-  const bgY = Math.min(0, relY) - BG_PADDING
-  const bgWidth = Math.abs(relX) + BG_PADDING * 2
-  const bgHeight = Math.abs(relY) + BG_PADDING * 2
 
   const handleGroupDragEnd = (e: Konva.KonvaEventObject<DragEvent>) => {
     const group = e.target

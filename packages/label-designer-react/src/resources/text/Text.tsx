@@ -42,6 +42,7 @@ type TextProps = {
 export const Text: LdFC<TextProps> = ({text, ...props}) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
+  const [selected, setSelected] = useState(false)
   const [box, setBox] = useState<{ width: number, height: number }>({
     width: 150,
     height: 40,
@@ -64,18 +65,31 @@ export const Text: LdFC<TextProps> = ({text, ...props}) => {
     transformerRef.current?.forceUpdate()
   }
 
+  const handleSelect = () => {
+    setSelected(true)
+  }
+
   useEffect(() => {
-    if (transformerRef.current && groupRef.current) {
-      transformerRef.current.nodes([groupRef.current])
-      transformerRef.current.getLayer()?.batchDraw()
+    const transformer = transformerRef.current
+    const group = groupRef.current
+    if (!transformer || !group) return
+
+    if (selected) {
+      transformer.nodes([group])
+    } else {
+      transformer.nodes([])
     }
-  }, [])
+    transformer.getLayer()?.batchDraw()
+  }, [selected, box])
 
   return (
     <>
-      <Group ref={groupRef}
-             draggable
-             onTransform={handleTransform}
+      <Group
+        ref={groupRef}
+        draggable
+        onTransform={handleTransform}
+        onClick={handleSelect}
+        onTap={handleSelect}
       >
         <KonvaText
           text={text}
@@ -87,10 +101,11 @@ export const Text: LdFC<TextProps> = ({text, ...props}) => {
           wrap="word"
         />
       </Group>
-      {/*<Transformer*/}
-      {/*  ref={transformerRef}*/}
-      {/*  rotateEnabled={false}*/}
-      {/*/>*/}
+      <Transformer
+        ref={transformerRef}
+        rotateEnabled={false}
+        visible={selected}
+      />
     </>
   )
 }
