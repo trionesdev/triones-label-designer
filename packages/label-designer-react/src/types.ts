@@ -1,7 +1,18 @@
 import React from "react";
+import {ILdSchema} from "./ILdSchema";
+import {TreeNode} from "./TreeNode";
 
-export interface IResource{
+export interface IResource {
   name: string;
+  icon?: string;
+  schema?: ILdSchema,
+  designerProps?: {
+    propsSchema?: any
+    defaultProps?: any
+  },
+  node?: TreeNode
+
+  [key: string]: any
 }
 
 export type LdFC<P = {}> = React.FC<P> & {

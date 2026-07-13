@@ -1,6 +1,7 @@
-import React, {FC, PropsWithChildren, useState} from "react"
-import {DesignerContext} from "./context/DesignerContext";
+import React, {FC, PropsWithChildren, useMemo, useState} from "react"
+import {LabelDesignerContext} from "./context/LabelDesignerContext";
 import {IResource} from "./types";
+import {LabelDesignerEngine} from "./LabelDesignerEngine";
 
 type LabelDesignerProps = {}
 
@@ -11,9 +12,11 @@ export const LabelDesigner: FC<PropsWithChildren<LabelDesignerProps>> = ({childr
     resources[resource.name] = resource
   }
 
+  let engine = useMemo(()=> new LabelDesignerEngine(), [])
+
   return <>
-    <DesignerContext.Provider value={resources}>
+    <LabelDesignerContext.Provider value={resources}>
       {children}
-    </DesignerContext.Provider>
+    </LabelDesignerContext.Provider>
   </>
 }

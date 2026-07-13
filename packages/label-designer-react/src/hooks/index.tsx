@@ -1,1 +1,1 @@
-export * from "./useDesigner"
+export * from "./useLabelDesigner"

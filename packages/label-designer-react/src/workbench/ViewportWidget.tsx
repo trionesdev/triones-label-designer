@@ -1,10 +1,11 @@
 import React, {FC, PropsWithChildren, useEffect, useRef, useState} from "react";
 import styled from "@emotion/styled";
-import {Layer, Rect as KonvaRect, Stage, Transformer} from "react-konva";
+import {Layer, Stage} from "react-konva";
 import Konva from "konva";
 import Text from "../resources/text";
 import Rect from "../resources/rect";
 import {Rule} from "./Rule";
+import LabelCanvas from "../resources/label-canvas";
 
 
 const Widget = styled.div`
@@ -15,7 +16,6 @@ const Widget = styled.div`
 export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({width: 0, height: 0})
-  const trRef = useRef<Konva.Transformer>(null)
 
   useEffect(() => {
     const el = ref.current
@@ -41,14 +41,10 @@ export const ViewportWidget: FC<PropsWithChildren> = ({children}) => {
     {size.width > 0 && size.height > 0 && (
       <Stage width={size.width} height={size.height} onMouseDown={handleStageMouseDown}>
         <Layer offsetX={-200} offsetY={-200}>
-          <KonvaRect x={0} y={0} width={1000} height={800} fill="white"></KonvaRect>
-          <Text key={'1222'} text={"sss"}/>
-          <Rect/>
-          <Transformer
-            ref={trRef}
-            keepRatio={false}
-            shouldOverdrawWholeArea
-          />
+          <LabelCanvas width={1000} height={600}>
+            <Text key={'1222'} text={"sss"}/>
+            <Rect/>
+          </LabelCanvas>
         </Layer>
         <Rule width={size.width} height={size.height} offsetX={-200} offsetY={-200}/>
       </Stage>

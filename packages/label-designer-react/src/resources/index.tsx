@@ -1,3 +1,4 @@
+import {default as LabelCanvas} from "./label-canvas"
 import {default as Text} from "./text"
 import {default as Rect} from "./rect"
 import {default as Circle} from "./circle"
