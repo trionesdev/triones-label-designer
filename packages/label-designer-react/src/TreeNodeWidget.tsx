@@ -27,7 +27,9 @@ export const TreeNodeWidget: FC<TreeNodeWidgetProps> = observer(({treeNode}) => 
         const componentProps = treeNode.schema?.['component-props'] || {};
         return {
           key: treeNode.id,
-          ...componentProps
+          ...componentProps,
+          x: treeNode.x,
+          y: treeNode.y
         };
       };
 

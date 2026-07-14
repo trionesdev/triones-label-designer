@@ -53,7 +53,7 @@ function App() {
           <ResourcesPanel>
             <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect, Circle, QrCode, Barcode]}/>
           </ResourcesPanel>
-          <WorkbenchPanel components={{Label, Text, Rect}}>
+          <WorkbenchPanel components={{Label, Text, Rect,Circle}}>
             <ViewportWidget/>
           </WorkbenchPanel>
         </StudioPanel>

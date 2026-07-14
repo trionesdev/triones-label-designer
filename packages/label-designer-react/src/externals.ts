@@ -18,7 +18,7 @@ export namespace DesignerCore {
       assign(item, {
         node: new TreeNode({
           isSourceNode: true,
-          componentName: item.componentName,
+          componentName: item.name,
           schema: item.schema,
         }),
       }),

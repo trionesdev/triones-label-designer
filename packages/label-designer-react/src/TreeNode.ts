@@ -7,6 +7,8 @@ export interface ITreeNode {
   isSourceNode?: boolean
   id?: string
   componentName: string
+  x?: number
+  y?: number
   schema: ILdSchema
   children?: ITreeNode[]
 }
@@ -17,6 +19,8 @@ export class TreeNode {
   parent?: TreeNode;
   root?: TreeNode;
   componentName!: string
+  x?: number
+  y?: number
   schema!: ILdSchema
   children?: TreeNode[]
 
@@ -27,6 +31,8 @@ export class TreeNode {
     this.isSourceNode = node.isSourceNode;
     this.id = node.id || createId()
     this.componentName = node.componentName
+    this.x = node.x || 0;
+    this.y = node.y || 0;
     this.schema = node.schema
     if (parent) {
       this.root = parent?.root;
@@ -42,7 +48,7 @@ export class TreeNode {
     this.makeObservable()
   }
 
-  makeObservable(){
+  makeObservable() {
     define(this, {
       schema: observable,
       children: observable.shallow,
@@ -68,5 +74,11 @@ export class TreeNode {
           return new TreeNode(node, this);
         }) || [];
     }
+  }
+
+  addChild(child: TreeNode) {
+    this.children = this.children || [];
+    this.children.push(child);
+    return child;
   }
 }

@@ -36,18 +36,20 @@ export const TextSchema = {
 }
 
 type TextProps = {
-  width?: number
-  height?: number
+  x?: number
+  y?: number
+  w?: number
+  h?: number
   text: string
 }
 
-export const Text: LdFC<TextProps> = ({text, ...props}) => {
+export const Text: LdFC<TextProps> = ({x = 0, y = 0, w = 150, h = 40, text, ...props}) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [selected, setSelected] = useState(false)
   const [box, setBox] = useState<{ width: number, height: number }>({
-    width: 150,
-    height: 40,
+    width: w,
+    height: h,
   })
 
   const handleTransform = () => {
@@ -88,6 +90,8 @@ export const Text: LdFC<TextProps> = ({text, ...props}) => {
     <>
       <Group
         ref={groupRef}
+        x={x}
+        y={y}
         draggable
         onTransform={handleTransform}
         onClick={handleSelect}
@@ -116,5 +120,13 @@ Text.Resource = createResource([
     name: 'Text',
     title: '文本',
     icon: 'TextIcon',
+    schema: {
+      'component-name': 'Text',
+      'component-props': {
+        w: 150,
+        h: 40,
+        text: '文本内容'
+      }
+    }
   }
 ])

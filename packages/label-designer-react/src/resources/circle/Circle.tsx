@@ -6,16 +6,17 @@ import {DesignerCore} from "../../externals";
 import createResource = DesignerCore.createResource;
 
 type RectProps = {
-  width?: number;
-  height?: number;
+  x?: number;
+  y?: number;
+  d?: number;
 }
 
-export const Circle: LdFC<RectProps> = ({width = 100, height = 100, ...props}) => {
+export const Circle: LdFC<RectProps> = ({x = 0, y = 0, d = 100, ...props}) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
-    width,
-    height,
+    width: d,
+    height: d,
   })
 
   const handleTransform = () => {
@@ -44,9 +45,10 @@ export const Circle: LdFC<RectProps> = ({width = 100, height = 100, ...props}) =
 
   return (
     <>
-      <Group ref={groupRef} draggable onTransform={handleTransform}>
-        <KonvaCircle stroke={"black"} strokeWidth={2} width={box.width}
-                     height={box.height}/>
+      <Group ref={groupRef} draggable x={x+(d/2)} y={y+(d/2)} onDragMove={(e) => {
+        console.log(e.target.x(), e.target.y())
+      }} onTransform={handleTransform}>
+        <KonvaCircle stroke={"black"} strokeWidth={2} width={box.width} height={box.height}/>
       </Group>
       < Transformer
         ref={transformerRef}
@@ -59,6 +61,12 @@ Circle.Resource = createResource([
   {
     name: 'Circle',
     title: '圆形',
-    icon: 'CircleIcon'
+    icon: 'CircleIcon',
+    schema: {
+      'component-name': 'Circle',
+      'component-props': {
+        d: 100
+      }
+    }
   }
 ])

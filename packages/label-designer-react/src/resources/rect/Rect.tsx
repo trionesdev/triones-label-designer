@@ -6,16 +6,18 @@ import {DesignerCore} from "../../externals";
 import createResource = DesignerCore.createResource;
 
 type RectProps = {
-  width?: number,
-  height?: number
+  x?: number,
+  y?: number,
+  w?: number,
+  h?: number
 }
 
-export const Rect: LdFC<RectProps> = ({width = 100, height = 100, ...props}) => {
+export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
-    width,
-    height,
+    width:w,
+    height:h,
   })
 
   const handleTransform = () => {
@@ -44,7 +46,7 @@ export const Rect: LdFC<RectProps> = ({width = 100, height = 100, ...props}) => 
 
   return (
     <>
-      <Group ref={groupRef} draggable onTransform={handleTransform}>
+      <Group ref={groupRef} x={x} y={y} draggable onTransform={handleTransform}>
         <KonvaRect stroke={"black"} strokeWidth={2} width={box.width}
                    height={box.height}/>
       </Group>
@@ -55,10 +57,17 @@ export const Rect: LdFC<RectProps> = ({width = 100, height = 100, ...props}) => 
     </>
   )
 }
-Rect.Resource=createResource( [
+Rect.Resource = createResource([
   {
-    name:'Rect',
-    title:'矩形',
-    icon:'RectIcon'
+    name: 'Rect',
+    title: '矩形',
+    icon: 'RectIcon',
+    schema: {
+      'component-name': 'Rect',
+      'component-props': {
+        w: 100,
+        h: 100
+      }
+    }
   }
 ])
