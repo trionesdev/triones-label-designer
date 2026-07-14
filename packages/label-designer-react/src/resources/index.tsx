@@ -1,4 +1,4 @@
-export {default as LabelCanvas} from "./label-canvas"
+export {default as Label} from "./label"
 export {default as Text} from "./text"
 export {default as Rect} from "./rect"
 export {default as Circle} from "./circle"

@@ -13,7 +13,9 @@ export const LabelDesigner: FC<PropsWithChildren<LabelDesignerProps>> = ({childr
 
   useEffect(() => {
     if (value){
-      engine.tree.from(transformSchemaToTreeNode(value))
+      const tree = transformSchemaToTreeNode(value)
+      console.log(tree)
+      engine.tree.from(tree)
     }
   }, [value]);
 

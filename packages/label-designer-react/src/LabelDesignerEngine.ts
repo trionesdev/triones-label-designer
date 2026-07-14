@@ -1,4 +1,5 @@
 import {TreeNode} from "./TreeNode";
+import {define, observable} from "@formily/reactive";
 
 export interface ILabelDesignerEngine {
   tree?: TreeNode
@@ -9,25 +10,24 @@ export class LabelDesignerEngine {
 
   constructor(args: ILabelDesignerEngine) {
     this.tree = args.tree || new TreeNode({
-      componentName: 'LabelCanvas',
+      componentName: 'Label',
       schema: {
-        'component-name': 'LabelCanvas',
+        'component-name': 'Label',
         'component-props': {
           width: 1000,
           height: 600
         }
       },
       children: [
-        {
-          componentName: 'Text',
-          schema: {
-            'component-name': 'Text',
-            'component-props': {
-              text: '文本内容'
-            }
-          }
-        },
       ]
     })
+    this.makeObservable()
   }
+
+  makeObservable(){
+    define(this, {
+      tree:observable.ref
+    })
+  }
+
 }

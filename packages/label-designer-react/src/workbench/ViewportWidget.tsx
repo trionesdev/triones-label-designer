@@ -5,7 +5,7 @@ import Konva from "konva";
 import Text from "../resources/text";
 import Rect from "../resources/rect";
 import {Rule} from "./Rule";
-import LabelCanvas from "../resources/label-canvas";
+import LabelCanvas from "../resources/label";
 import {TreeNodeWidget} from "../TreeNodeWidget";
 import {useLabelDesigner} from "../hooks";
 

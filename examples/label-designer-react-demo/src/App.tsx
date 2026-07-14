@@ -6,7 +6,7 @@ import {
   ResourcesPanel,
   WorkbenchPanel,
   ViewportWidget,
-  LabelCanvas,
+  Label,
   Text,
   Rect
 } from "@trionesdev/label-designer-react";
@@ -19,7 +19,7 @@ function App() {
 
   useEffect(() => {
       setData( {
-        'component-name': 'LabelCanvas',
+        'component-name': 'Label',
         'component-props': {
           width: 1000,
           height: 600,
@@ -47,7 +47,7 @@ function App() {
       <LabelDesigner value={data}>
         <StudioPanel>
           <ResourcesPanel></ResourcesPanel>
-          <WorkbenchPanel components={{LabelCanvas,Text,Rect}}>
+          <WorkbenchPanel components={{Label,Text,Rect}}>
             <ViewportWidget></ViewportWidget>
           </WorkbenchPanel>
         </StudioPanel>

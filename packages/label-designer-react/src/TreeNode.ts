@@ -1,4 +1,5 @@
 import {ILdSchema} from "./LdSchema";
+import {define, observable} from "@formily/reactive";
 
 const createId = () => globalThis.crypto.randomUUID()
 
@@ -35,7 +36,13 @@ export class TreeNode {
     if (node) {
       this.from(node);
     }
+    this.makeObservable()
+  }
 
+  makeObservable(){
+    define(this, {
+      schema:observable
+    })
   }
 
   from(node: ITreeNode) {

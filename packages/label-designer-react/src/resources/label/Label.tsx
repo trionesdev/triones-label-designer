@@ -7,7 +7,7 @@ type LabelCanvasProps = {
   height?: number
 }
 
-export const LabelCanvas: LdFC<PropsWithChildren<LabelCanvasProps>> = ({children, width, height}) => {
+export const Label: LdFC<PropsWithChildren<LabelCanvasProps>> = ({children, width, height}) => {
   return <>
     <Group
       // clip={{x: 0, y: 0, width: width, height: height}}
