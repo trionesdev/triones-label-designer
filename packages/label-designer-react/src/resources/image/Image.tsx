@@ -4,6 +4,8 @@ import React, {useEffect, useRef, useState} from "react";
 import Konva from "konva";
 import {DEFAULT_IMAGE_SRC} from "./defaultImageSrc";
 import {useImageSource} from "./useImageSource";
+import {DesignerCore} from "../../externals";
+import createResource = DesignerCore.createResource;
 
 export const ImageSchema = {
   type: 'image',
@@ -17,18 +19,20 @@ export const ImageSchema = {
   }
 }
 
-type ImageProps = { width?: number, height?: number, src?: string }
+type ImageProps = { x?: number, y?: number, w?: number, h?: number, src?: string }
 
 export const Image: LdFC<ImageProps> = ({
-                                          width = 200,
-                                          height = 150,
+                                          x = 0,
+                                          y = 0,
+                                          w = 200,
+                                          h = 150,
                                           src = DEFAULT_IMAGE_SRC,
                                         }) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
-    width,
-    height,
+    width: w,
+    height: h,
   })
   const image = useImageSource(src)
 
@@ -58,7 +62,7 @@ export const Image: LdFC<ImageProps> = ({
 
   return (
     <>
-      <Group ref={groupRef} draggable onTransform={handleTransform}>
+      <Group ref={groupRef} draggable x={x} y={y} onTransform={handleTransform}>
         {image && (
           <KonvaImage
             image={image as Konva.ImageConfig['image']}
@@ -74,3 +78,18 @@ export const Image: LdFC<ImageProps> = ({
     </>
   )
 }
+Image.Resource = createResource([
+  {
+    name: 'Image',
+    title: '图片',
+    icon: 'ImageIcon',
+    schema: {
+      "component-name": "Image",
+      "component-props": {
+        src: DEFAULT_IMAGE_SRC,
+        w: 200,
+        h: 150
+      }
+    },
+  }
+])

@@ -1,7 +1,7 @@
 import {TreeNode} from "./TreeNode";
 import {define, observable} from "@formily/reactive";
 import React from "react";
-import {LucideText, RectangleHorizontal, Circle, QrCode, Barcode} from "lucide-react"
+import {LucideText, RectangleHorizontal, Circle, QrCode, Barcode,Image} from "lucide-react"
 
 export type DesignerIcon = React.ComponentType<{ size?: number | string }>
 
@@ -16,7 +16,8 @@ export class LabelDesignerEngine {
     "RectIcon": RectangleHorizontal,
     "CircleIcon": Circle,
     'QrCodeIcon': QrCode,
-    "BarcodeIcon": Barcode
+    "BarcodeIcon": Barcode,
+    'ImageIcon': Image,
   }
 
   constructor(args: ILabelDesignerEngine) {

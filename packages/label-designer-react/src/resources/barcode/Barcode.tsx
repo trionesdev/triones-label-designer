@@ -5,6 +5,7 @@ import Konva from "konva";
 import {encodeBarcodeBars, getBarcodeModuleCount} from "./encodeBarcodeBars";
 import {DesignerCore} from "../../externals";
 import createResource = DesignerCore.createResource;
+import {DEFAULT_IMAGE_SRC} from "../image/defaultImageSrc";
 
 export const BarcodeSchema = {
   type: 'barcode',
@@ -24,23 +25,27 @@ export const BarcodeSchema = {
 }
 
 type BarcodeProps = {
-  width?: number
-  height?: number
+  x?: number
+  y?: number
+  w?: number
+  h?: number
   value?: string
   format?: string
 }
 
 export const Barcode: LdFC<BarcodeProps> = ({
-                                              width = 200,
-                                              height = 80,
+                                              x = 0,
+                                              y = 0,
+                                              w = 200,
+                                              h = 80,
                                               value = '1234567890',
                                               format = 'CODE128',
                                             }) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
-    width,
-    height,
+    width: w,
+    height: h,
   })
 
   const handleTransform = () => {
@@ -92,7 +97,7 @@ export const Barcode: LdFC<BarcodeProps> = ({
 
   return (
     <>
-      <Group ref={groupRef} draggable onTransform={handleTransform}>
+      <Group ref={groupRef} draggable x={x} y={y} onTransform={handleTransform}>
         {bars}
       </Group>
       <Transformer
@@ -107,6 +112,13 @@ Barcode.Resource = createResource([
   {
     name: 'Barcode',
     title: '条形码',
-    icon: 'BarcodeIcon'
+    icon: 'BarcodeIcon',
+    schema: {
+      "component-name": "Barcode",
+      "component-props": {
+        w: 200,
+        h: 80
+      }
+    },
   }
 ])

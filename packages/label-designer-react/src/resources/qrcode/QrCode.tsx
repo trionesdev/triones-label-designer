@@ -19,21 +19,25 @@ export const QrcodeSchema = {
 }
 
 type QrcodeProps = {
-  width?: number
-  height?: number
+  x?: number
+  y?: number
+  w?: number
+  h?: number
   value?: string
 }
 
 export const QrCode: LdFC<QrcodeProps> = ({
-                                            width = 100,
-                                            height = 100,
+                                            x = 0,
+                                            y = 0,
+                                            w = 100,
+                                            h = 100,
                                             value = 'https://example.com',
                                           }) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
-    width,
-    height,
+    width: w,
+    height: h,
   })
 
   const handleTransform = () => {
@@ -89,7 +93,7 @@ export const QrCode: LdFC<QrcodeProps> = ({
 
   return (
     <>
-      <Group ref={groupRef} draggable onTransform={handleTransform}>
+      <Group ref={groupRef} draggable x={x} y={y} onTransform={handleTransform}>
         {modules}
       </Group>
       <Transformer
@@ -100,10 +104,17 @@ export const QrCode: LdFC<QrcodeProps> = ({
     </>
   )
 }
-QrCode.Resource=createResource([
+QrCode.Resource = createResource([
   {
-    name:'Qrcode',
-    title:'二维码',
-    icon:'QrCodeIcon'
+    name: 'QrCode',
+    title: '二维码',
+    icon: 'QrCodeIcon',
+    schema: {
+      "component-name": "QrCode",
+      "component-props": {
+        w: 100,
+        h: 100
+      }
+    },
   }
 ])

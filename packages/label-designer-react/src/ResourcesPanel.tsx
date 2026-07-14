@@ -6,8 +6,8 @@ type ResourcesPanelProps = {
 }
 
 const Panel = styled.div`
-  flex: auto;
-  max-width: 280px;
+  flex: 0 0 280px;
+  width: 280px;
   border-right: 1px solid #ebeef5;
 `
 
