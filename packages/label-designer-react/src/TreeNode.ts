@@ -41,7 +41,8 @@ export class TreeNode {
 
   makeObservable(){
     define(this, {
-      schema:observable
+      schema: observable,
+      children: observable.shallow,
     })
   }
 

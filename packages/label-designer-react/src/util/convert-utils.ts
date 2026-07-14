@@ -1,11 +1,11 @@
 import {ITreeNode} from "../TreeNode";
 import {ILdSchema} from "../LdSchema";
 
-export const transformSchemaToTreeNode = (value: ILdSchema):ITreeNode => {
-  const root: ITreeNode = {
+export const transformSchemaToTreeNode = (value: ILdSchema): ITreeNode => {
+  return {
     id: value?.id,
     componentName: value["component-name"],
-    schema: value
+    schema: value,
+    children: value.children?.map(transformSchemaToTreeNode),
   }
-  return root
 }
