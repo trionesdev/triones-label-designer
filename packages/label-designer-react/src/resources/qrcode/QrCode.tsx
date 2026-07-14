@@ -3,6 +3,8 @@ import {Group, Rect as KonvaRect, Transformer} from "react-konva";
 import React, {useEffect, useMemo, useRef, useState} from "react";
 import Konva from "konva";
 import QRCode from "qrcode";
+import {DesignerCore} from "../../externals";
+import createResource = DesignerCore.createResource;
 
 export const QrcodeSchema = {
   type: 'qrcode',
@@ -22,7 +24,7 @@ type QrcodeProps = {
   value?: string
 }
 
-export const Qrcode: LdFC<QrcodeProps> = ({
+export const QrCode: LdFC<QrcodeProps> = ({
                                             width = 100,
                                             height = 100,
                                             value = 'https://example.com',
@@ -98,3 +100,10 @@ export const Qrcode: LdFC<QrcodeProps> = ({
     </>
   )
 }
+QrCode.Resource=createResource([
+  {
+    name:'Qrcode',
+    title:'二维码',
+    icon:'QrCodeIcon'
+  }
+])

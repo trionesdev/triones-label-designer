@@ -1,9 +1,10 @@
-
 import {LdFC} from "../../types";
 import {Group, Rect as KonvaRect, Transformer} from "react-konva";
 import React, {useEffect, useMemo, useRef, useState} from "react";
 import Konva from "konva";
 import {encodeBarcodeBars, getBarcodeModuleCount} from "./encodeBarcodeBars";
+import {DesignerCore} from "../../externals";
+import createResource = DesignerCore.createResource;
 
 export const BarcodeSchema = {
   type: 'barcode',
@@ -22,7 +23,7 @@ export const BarcodeSchema = {
   }
 }
 
-type BarcodeProps =  {
+type BarcodeProps = {
   width?: number
   height?: number
   value?: string
@@ -30,11 +31,11 @@ type BarcodeProps =  {
 }
 
 export const Barcode: LdFC<BarcodeProps> = ({
-  width = 200,
-  height = 80,
-  value = '1234567890',
-  format = 'CODE128',
-}) => {
+                                              width = 200,
+                                              height = 80,
+                                              value = '1234567890',
+                                              format = 'CODE128',
+                                            }) => {
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
@@ -102,3 +103,10 @@ export const Barcode: LdFC<BarcodeProps> = ({
     </>
   )
 }
+Barcode.Resource = createResource([
+  {
+    name: 'Barcode',
+    title: '条形码',
+    icon: 'BarcodeIcon'
+  }
+])

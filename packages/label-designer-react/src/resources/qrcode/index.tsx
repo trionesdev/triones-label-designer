@@ -1,3 +1,3 @@
-import {Qrcode} from "./Qrcode"
+import {QrCode} from "./QrCode"
 
-export default Qrcode
+export default QrCode

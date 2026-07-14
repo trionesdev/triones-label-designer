@@ -9,7 +9,10 @@ import {
   ViewportWidget,
   Label,
   Text,
-  Rect
+  Rect,
+  Circle,
+  QrCode,
+  Barcode
 } from "@trionesdev/label-designer-react";
 import {useEffect, useState} from "react";
 
@@ -48,7 +51,7 @@ function App() {
       <LabelDesigner value={data}>
         <StudioPanel>
           <ResourcesPanel>
-            <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect]}/>
+            <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect,Circle,QrCode,Barcode]}/>
           </ResourcesPanel>
           <WorkbenchPanel components={{Label, Text, Rect}}>
             <ViewportWidget></ViewportWidget>

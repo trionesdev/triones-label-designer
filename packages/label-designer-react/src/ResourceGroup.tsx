@@ -11,7 +11,7 @@ type ResourcesWidgetProps = {
   columns?: number,
   title?: React.ReactNode,
   sources?: DesignerComponent[],
-  itemRender: (item: DesignerComponent) => React.ReactNode
+  itemRender?: (item: DesignerComponent) => React.ReactNode
 }
 const Widget = styled.div<{ columns: number }>`
   .header {

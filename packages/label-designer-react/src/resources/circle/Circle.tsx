@@ -2,6 +2,8 @@ import {LdFC} from "../../types";
 import React, {useEffect, useRef, useState} from "react";
 import Konva from "konva";
 import {Group, Circle as KonvaCircle, Transformer} from "react-konva";
+import {DesignerCore} from "../../externals";
+import createResource = DesignerCore.createResource;
 
 type RectProps = {
   width?: number;
@@ -53,3 +55,10 @@ export const Circle: LdFC<RectProps> = ({width = 100, height = 100, ...props}) =
     </>
   )
 }
+Circle.Resource = createResource([
+  {
+    name: 'Circle',
+    title: '圆形',
+    icon: 'CircleIcon'
+  }
+])
