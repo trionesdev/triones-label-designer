@@ -6,6 +6,24 @@ import classNames from "classnames";
 import {DesignerComponent} from "./types";
 import {SourceWidget} from "./SourceWidget";
 import {concat, reduce} from "lodash-es";
+import {useDraggable} from "@dnd-kit/react";
+
+type ResourceItemProps = {
+  item: DesignerComponent
+  itemRender?: (item: DesignerComponent) => React.ReactNode
+}
+const ResourceItem: FC<ResourceItemProps> = ({item, itemRender}) => {
+  const {ref} = useDraggable({
+    id: 'draggable',
+  });
+  return <div ref={ref}>{(() => {
+    if (itemRender) {
+      return itemRender(item)
+    } else {
+      return <SourceWidget source={item}/>
+    }
+  })()}</div>
+}
 
 type ResourcesWidgetProps = {
   columns?: number,
@@ -13,6 +31,8 @@ type ResourcesWidgetProps = {
   sources?: DesignerComponent[],
   itemRender?: (item: DesignerComponent) => React.ReactNode
 }
+
+
 const Widget = styled.div<{ columns: number }>`
   .header {
     display: flex;
@@ -66,13 +86,7 @@ export const ResourceGroup: FC<ResourcesWidgetProps> = ({columns = 1, title, sou
     </div>
     <div className={classNames("body", {collapsed})}>
       {scopeSources?.filter((item) => (item))?.map((item, index) => {
-        return <div>{(() => {
-          if (itemRender) {
-            return itemRender(item)
-          } else {
-            return <SourceWidget source={item} key={index}/>
-          }
-        })()}</div>
+        return <ResourceItem item={item} itemRender={itemRender} key={index}/>
       })}
     </div>
   </Widget>

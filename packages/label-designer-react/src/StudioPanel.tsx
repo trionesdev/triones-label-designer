@@ -1,5 +1,6 @@
 import React, {FC, PropsWithChildren} from "react"
 import styled from "@emotion/styled"
+import {DragDropProvider} from "@dnd-kit/react";
 
 const Panel = styled.div`
   height: 100%;
@@ -8,5 +9,7 @@ const Panel = styled.div`
 `
 
 export const StudioPanel: FC<PropsWithChildren> = ({children}) => {
-  return <Panel>{children}</Panel>
+  return <DragDropProvider>
+    <Panel>{children}</Panel>
+  </DragDropProvider>
 }

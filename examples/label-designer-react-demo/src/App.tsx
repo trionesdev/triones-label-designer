@@ -51,10 +51,10 @@ function App() {
       <LabelDesigner value={data}>
         <StudioPanel>
           <ResourcesPanel>
-            <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect,Circle,QrCode,Barcode]}/>
+            <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect, Circle, QrCode, Barcode]}/>
           </ResourcesPanel>
           <WorkbenchPanel components={{Label, Text, Rect}}>
-            <ViewportWidget></ViewportWidget>
+            <ViewportWidget/>
           </WorkbenchPanel>
         </StudioPanel>
       </LabelDesigner>
