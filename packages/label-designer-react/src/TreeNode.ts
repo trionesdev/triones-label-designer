@@ -4,6 +4,7 @@ import {define, observable} from "@formily/reactive";
 const createId = () => globalThis.crypto.randomUUID()
 
 export interface ITreeNode {
+  isSourceNode?: boolean
   id?: string
   componentName: string
   schema: ILdSchema
@@ -11,6 +12,7 @@ export interface ITreeNode {
 }
 
 export class TreeNode {
+  isSourceNode?: boolean
   id?: string
   parent?: TreeNode;
   root?: TreeNode;
@@ -22,6 +24,7 @@ export class TreeNode {
     if (node instanceof TreeNode) {
       return node;
     }
+    this.isSourceNode = node.isSourceNode;
     this.id = node.id || createId()
     this.componentName = node.componentName
     this.schema = node.schema

@@ -1,9 +1,10 @@
 import './App.css'
-import type { ILdSchema } from "@trionesdev/label-designer-react";
+import type {ILdSchema} from "@trionesdev/label-designer-react";
 import {
   LabelDesigner,
   StudioPanel,
   ResourcesPanel,
+  ResourceGroup,
   WorkbenchPanel,
   ViewportWidget,
   Label,
@@ -18,36 +19,38 @@ function App() {
   const [data, setData] = useState<ILdSchema>()
 
   useEffect(() => {
-      setData( {
-        'component-name': 'Label',
-        'component-props': {
-          width: 1000,
-          height: 600,
-        },
-        children: [
-          {
-            'component-name': 'Text',
-            'component-props': {
-              text: 'sss'
-            }
-          },
-          {
-            'component-name': 'Rect',
-            'component-props': {
-              width: 100,
-              height: 100
-            }
+    setData({
+      'component-name': 'Label',
+      'component-props': {
+        width: 1000,
+        height: 600,
+      },
+      children: [
+        {
+          'component-name': 'Text',
+          'component-props': {
+            text: 'sss'
           }
-        ]
-      })
+        },
+        {
+          'component-name': 'Rect',
+          'component-props': {
+            width: 100,
+            height: 100
+          }
+        }
+      ]
+    })
   }, []);
 
   return (
     <>
       <LabelDesigner value={data}>
         <StudioPanel>
-          <ResourcesPanel></ResourcesPanel>
-          <WorkbenchPanel components={{Label,Text,Rect}}>
+          <ResourcesPanel>
+            <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect]}/>
+          </ResourcesPanel>
+          <WorkbenchPanel components={{Label, Text, Rect}}>
             <ViewportWidget></ViewportWidget>
           </WorkbenchPanel>
         </StudioPanel>

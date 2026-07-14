@@ -2,6 +2,8 @@ import {Group, Text as KonvaText, Transformer} from 'react-konva';
 import {LdFC} from "../../types";
 import React, {useEffect, useRef, useState} from "react";
 import Konva from "konva";
+import {DesignerCore} from "../../externals";
+import createResource = DesignerCore.createResource;
 
 export const TextSchema = {
   type: 'text',
@@ -109,3 +111,10 @@ export const Text: LdFC<TextProps> = ({text, ...props}) => {
     </>
   )
 }
+Text.Resource = createResource([
+  {
+    name: 'Text',
+    title: '文本',
+    icon: 'text',
+  }
+])
