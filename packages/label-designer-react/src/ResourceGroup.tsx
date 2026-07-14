@@ -1,29 +1,12 @@
-import React, {useState} from "react";
-import {FC} from "react";
+import React, {FC, useState} from "react";
 import styled from "@emotion/styled";
 import {ChevronDown, ChevronUp} from "lucide-react";
 import classNames from "classnames";
 import {DesignerComponent} from "./types";
 import {SourceWidget} from "./SourceWidget";
 import {concat, reduce} from "lodash-es";
-import {useDraggable} from "@dnd-kit/react";
 
-type ResourceItemProps = {
-  item: DesignerComponent
-  itemRender?: (item: DesignerComponent) => React.ReactNode
-}
-const ResourceItem: FC<ResourceItemProps> = ({item, itemRender}) => {
-  const {ref} = useDraggable({
-    id: 'draggable',
-  });
-  return <div ref={ref}>{(() => {
-    if (itemRender) {
-      return itemRender(item)
-    } else {
-      return <SourceWidget source={item}/>
-    }
-  })()}</div>
-}
+
 
 type ResourcesWidgetProps = {
   columns?: number,
@@ -86,7 +69,7 @@ export const ResourceGroup: FC<ResourcesWidgetProps> = ({columns = 1, title, sou
     </div>
     <div className={classNames("body", {collapsed})}>
       {scopeSources?.filter((item) => (item))?.map((item, index) => {
-        return <ResourceItem item={item} itemRender={itemRender} key={index}/>
+        return <SourceWidget source={item} itemRender={itemRender} key={index}/>
       })}
     </div>
   </Widget>
