@@ -29,9 +29,9 @@ const Widget = styled.div`
 `
 
 export const SourceWidget: FC<SourceWidgetProps> = ({source}) => {
-  const icon = useLabelDesigner()?.getIcon(source.icon);
+  const Icon = useLabelDesigner()?.getIcon(source.icon);
   return <Widget>
-    {icon && React.createElement(icon!, {size:16})}
+    {Icon && <Icon size={16}/>}
     {source.title}
   </Widget>
 }

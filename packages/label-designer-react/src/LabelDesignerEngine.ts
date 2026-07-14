@@ -3,13 +3,15 @@ import {define, observable} from "@formily/reactive";
 import React from "react";
 import {LucideText, RectangleHorizontal, Circle, QrCode, Barcode} from "lucide-react"
 
+export type DesignerIcon = React.ComponentType<{ size?: number | string }>
+
 export interface ILabelDesignerEngine {
   tree?: TreeNode
 }
 
 export class LabelDesignerEngine {
   tree: TreeNode
-  icons: Record<string, React.ComponentType> = {
+  icons: Record<string, DesignerIcon> = {
     "TextIcon": LucideText,
     "RectIcon": RectangleHorizontal,
     "CircleIcon": Circle,
@@ -38,11 +40,11 @@ export class LabelDesignerEngine {
     })
   }
 
-  registerIcons(icons: Record<string, React.ComponentType>) {
+  registerIcons(icons: Record<string, DesignerIcon>) {
     this.icons = {...this.icons, ...icons}
   }
 
-  getIcon(name?: string): React.ComponentType | undefined {
+  getIcon(name?: string): DesignerIcon | undefined {
     if (!name) return
     return this.icons[name]
   }
