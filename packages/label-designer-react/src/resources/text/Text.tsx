@@ -115,6 +115,6 @@ Text.Resource = createResource([
   {
     name: 'Text',
     title: '文本',
-    icon: 'text',
+    icon: 'TextIcon',
   }
 ])

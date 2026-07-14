@@ -7,7 +7,12 @@ import {DesignerComponent} from "./types";
 import {SourceWidget} from "./SourceWidget";
 import {concat, reduce} from "lodash-es";
 
-type ResourcesWidgetProps = { columns?: number, title?: React.ReactNode, sources?: DesignerComponent[] }
+type ResourcesWidgetProps = {
+  columns?: number,
+  title?: React.ReactNode,
+  sources?: DesignerComponent[],
+  itemRender: (item: DesignerComponent) => React.ReactNode
+}
 const Widget = styled.div<{ columns: number }>`
   .header {
     display: flex;
@@ -18,6 +23,7 @@ const Widget = styled.div<{ columns: number }>`
     border-bottom: 1px solid #e0e0e0;
 
     .title {
+      font-size: 14px;
       font-weight: bold;
     }
 
@@ -40,7 +46,7 @@ const Widget = styled.div<{ columns: number }>`
     }
   }
 `
-export const ResourceGroup: FC<ResourcesWidgetProps> = ({columns = 1, title, sources}) => {
+export const ResourceGroup: FC<ResourcesWidgetProps> = ({columns = 1, title, sources, itemRender}) => {
   const [collapsed, setCollapsed] = useState(false)
 
   const scopeSources: DesignerComponent[] = reduce(
@@ -59,7 +65,15 @@ export const ResourceGroup: FC<ResourcesWidgetProps> = ({columns = 1, title, sou
       </div>
     </div>
     <div className={classNames("body", {collapsed})}>
-      {scopeSources?.filter((item) => (item))?.map((item, index) => <SourceWidget source={item} key={index}/>)}
+      {scopeSources?.filter((item) => (item))?.map((item, index) => {
+        return <div>{(() => {
+          if (itemRender) {
+            return itemRender(item)
+          } else {
+            return <SourceWidget source={item} key={index}/>
+          }
+        })()}</div>
+      })}
     </div>
   </Widget>
 }

@@ -1,7 +1,7 @@
 import React, {FC, PropsWithChildren, useEffect, useMemo} from "react"
 import {LabelDesignerContext} from "./context/LabelDesignerContext";
 import {LabelDesignerEngine} from "./LabelDesignerEngine";
-import {transformSchemaToTreeNode} from "./util/convert-utils";
+import {transformSchemaToTreeNode} from "./util";
 
 type LabelDesignerProps = {
   value?: any
@@ -14,7 +14,6 @@ export const LabelDesigner: FC<PropsWithChildren<LabelDesignerProps>> = ({childr
   useEffect(() => {
     if (value){
       const tree = transformSchemaToTreeNode(value)
-      console.log(tree)
       engine.tree.from(tree)
     }
   }, [value]);

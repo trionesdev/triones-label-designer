@@ -1,5 +1,7 @@
 import {TreeNode} from "./TreeNode";
 import {define, observable} from "@formily/reactive";
+import React from "react";
+import {LucideText, RectangleHorizontal, Circle} from "lucide-react"
 
 export interface ILabelDesignerEngine {
   tree?: TreeNode
@@ -7,6 +9,11 @@ export interface ILabelDesignerEngine {
 
 export class LabelDesignerEngine {
   tree: TreeNode
+  icons: Record<string, React.ComponentType> = {
+    "TextIcon": LucideText,
+    "RectIcon": RectangleHorizontal,
+    "CircleIcon": Circle
+  }
 
   constructor(args: ILabelDesignerEngine) {
     this.tree = args.tree || new TreeNode({
@@ -18,16 +25,24 @@ export class LabelDesignerEngine {
           height: 600
         }
       },
-      children: [
-      ]
+      children: []
     })
     this.makeObservable()
   }
 
-  makeObservable(){
+  makeObservable() {
     define(this, {
-      tree:observable.ref
+      tree: observable.ref
     })
+  }
+
+  registerIcons(icons: Record<string, React.ComponentType>) {
+    this.icons = {...this.icons, ...icons}
+  }
+
+  getIcon(name?: string): React.ComponentType | undefined {
+    if (!name) return
+    return this.icons[name]
   }
 
 }
