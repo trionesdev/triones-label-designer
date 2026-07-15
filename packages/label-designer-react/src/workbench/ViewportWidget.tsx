@@ -7,12 +7,13 @@ import {Rule} from "./Rule";
 import {TreeNodeWidget} from "../TreeNodeWidget";
 import {useLabelDesigner} from "../hooks";
 import {useDragDropMonitor, useDroppable} from "@dnd-kit/react";
-import {
-  LineTransformer,
-  LineTransformerHandle,
-  RectTransformer,
-  RectTransformerHandle,
-} from "../transformer";
+import {RectTransformer} from "@trionesdev/label-designer-core";
+// import {
+//   LineTransformer,
+//   LineTransformerHandle,
+//   RectTransformer,
+//   RectTransformerHandle,
+// } from "../transformer";
 
 
 const Widget = styled.div`
@@ -36,6 +37,7 @@ const findTreeNodeShape = (target: Konva.Node, stage: Konva.Stage, treeNodeIds: 
 export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
   const widgetRef = useRef<HTMLDivElement>(null)
   const componentsLayerRef = useRef<Konva.Layer>(null)
+  const transformerLayerRef = useRef<Konva.Layer>(null)
   const engine = useLabelDesigner()
   const tree = useLabelDesigner()!.tree
   const selectedNode = useLabelDesigner()!.selectedNode
@@ -79,8 +81,8 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
     },
   })
 
-  const rectTransformerRef = useRef<RectTransformerHandle>(null)
-  const lineTransformerRef = useRef<LineTransformerHandle>(null)
+  // const rectTransformerRef = useRef<RectTransformerHandle>(null)
+  // const lineTransformerRef = useRef<LineTransformerHandle>(null)
 
   const treeNodeIds = useMemo(
     () => new Set(engine?.treeNodes.keys() ?? []),
@@ -116,32 +118,41 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
 
   const lineOrientation = useMemo(() => {
     const props = activeNodeMeta?.schema?.['component-props'] as
-      | {orientation?: 'horizontal' | 'vertical'}
+      | { orientation?: 'horizontal' | 'vertical' }
       | undefined
     return props?.orientation
   }, [activeNodeMeta])
 
   useEffect(() => {
-    const rectTr = rectTransformerRef.current
-    const lineTr = lineTransformerRef.current
-
-    if (isLine) {
-      rectTr?.nodes([])
-      if (activeComp) {
-        lineTr?.nodes([activeComp])
-      } else {
-        lineTr?.nodes([])
-      }
-      lineTr?.getLayer()?.batchDraw()
-    } else {
-      lineTr?.nodes([])
-      if (activeComp) {
-        rectTr?.nodes([activeComp])
-      } else {
-        rectTr?.nodes([])
-      }
-      rectTr?.getLayer()?.batchDraw()
+    // const rectTr = rectTransformerRef.current
+    // const lineTr = lineTransformerRef.current
+    //
+    // if (isLine) {
+    //   rectTr?.nodes([])
+    //   if (activeComp) {
+    //     lineTr?.nodes([activeComp])
+    //   } else {
+    //     lineTr?.nodes([])
+    //   }
+    //   lineTr?.getLayer()?.batchDraw()
+    // } else {
+    //   lineTr?.nodes([])
+    //   if (activeComp) {
+    //     rectTr?.nodes([activeComp])
+    //   } else {
+    //     rectTr?.nodes([])
+    //   }
+    //   rectTr?.getLayer()?.batchDraw()
+    // }
+    if (activeComp) {
+      const tr = new RectTransformer({
+        keepRatio: true,
+        ignoreStroke: true,
+        nodes: [activeComp!],
+      });
+      transformerLayerRef.current?.add(tr);
     }
+
   }, [activeComp, isLine])
 
   useEffect(() => {
@@ -195,23 +206,23 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
           // setOffset({x: offset.x - e.target.x(), y: offset.y - e.target.y()})
         }}
       >
-        <Layer ref={componentsLayerRef}    offsetX={offset.x} offsetY={offset.y} >
+        <Layer ref={componentsLayerRef} offsetX={offset.x} offsetY={offset.y}>
           <TreeNodeWidget treeNode={tree}/>
         </Layer>
-        <Layer>
-          <RectTransformer
-            ref={rectTransformerRef}
-            rotateEnabled={false}
-            visible={!isLine && activeComp != null}
-            anchorsEnabled={showAnchors}
-            ignoreStroke={ true}
-          />
-          <LineTransformer
-            ref={lineTransformerRef}
-            orientation={lineOrientation}
-            visible={isLine && activeComp != null}
-            anchorsEnabled={showAnchors}
-          />
+        <Layer ref={transformerLayerRef}>
+          {/*<RectTransformer*/}
+          {/*  ref={rectTransformerRef}*/}
+          {/*  rotateEnabled={false}*/}
+          {/*  visible={!isLine && activeComp != null}*/}
+          {/*  anchorsEnabled={showAnchors}*/}
+          {/*  ignoreStroke={ true}*/}
+          {/*/>*/}
+          {/*<LineTransformer*/}
+          {/*  ref={lineTransformerRef}*/}
+          {/*  orientation={lineOrientation}*/}
+          {/*  visible={isLine && activeComp != null}*/}
+          {/*  anchorsEnabled={showAnchors}*/}
+          {/*/>*/}
         </Layer>
         <Rule width={size.width} height={size.height} offsetX={offset.x} offsetY={offset.y}/>
       </Stage>
