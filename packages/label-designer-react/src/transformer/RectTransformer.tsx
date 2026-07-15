@@ -8,11 +8,11 @@ import React, {
 import {Group} from "react-konva";
 import Konva from "konva";
 import {
-  Transformer,
-  type AnchorName,
-  type TransformerBox,
-  type TransformerConfig,
-} from "./Transformer";
+  RectTransformer as Transformer,
+  type RectAnchorName as AnchorName,
+  type RectTransformerBox as TransformerBox,
+  type RectTransformerConfig as TransformerConfig,
+} from "@trionesdev/label-designer-core";
 
 export type {AnchorName, TransformerBox};
 

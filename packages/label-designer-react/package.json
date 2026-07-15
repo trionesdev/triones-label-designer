@@ -42,6 +42,7 @@
     "@formily/reactive": "^2.3.7",
     "@formily/reactive-react": "^2.3.7",
     "@types/lodash-es": "^4.17.12",
+    "@trionesdev/label-designer-core": "workspace:*",
     "classnames": "^2.5.1",
     "jsbarcode": "^3.12.3",
     "konva": "^10.3.0",

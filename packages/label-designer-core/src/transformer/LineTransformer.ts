@@ -11,7 +11,7 @@ export type LineEndpoints = {
 
 export type LineAnchorName = "start" | "end";
 
-export type TransformerLineConfig = Konva.ContainerConfig & {
+export type LineTransformerConfig = Konva.ContainerConfig & {
   nodes?: Konva.Node[];
   /** 强制方向；不传则可自由拖拽两端点 */
   orientation?: LineOrientation;
@@ -168,11 +168,11 @@ const constrainEndpoints = (
  * 可实例化的线段 Transformer，API 对齐 {@link Transformer}：
  *
  * ```ts
- * const tr = new TransformerLine({ nodes: [line], orientation: "horizontal" });
+ * const tr = new LineTransformer({ nodes: [line], orientation: "horizontal" });
  * layer.add(tr);
  * ```
  */
-export class TransformerLine extends Konva.Group {
+export class LineTransformer extends Konva.Group {
   private _attachedNodes: Konva.Node[] = [];
   private _endpoints: LineEndpoints | null = null;
   private _border: Konva.Line | null = null;
@@ -194,7 +194,7 @@ export class TransformerLine extends Konva.Group {
   private _anchorFill = "#ffffff";
   private _minLength = 5;
 
-  constructor(config: TransformerLineConfig = {}) {
+  constructor(config: LineTransformerConfig = {}) {
     const {
       nodes,
       orientation,
@@ -464,4 +464,4 @@ export class TransformerLine extends Konva.Group {
   }
 }
 
-export default TransformerLine;
+export default LineTransformer;

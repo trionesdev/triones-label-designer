@@ -8,16 +8,16 @@ import React, {
 import {Group} from "react-konva";
 import Konva from "konva";
 import {
-  TransformerLine,
+  LineTransformer as Transformer,
   type LineOrientation,
   type LineEndpoints,
-  type TransformerLineConfig,
-} from "./TransformerLine";
+  type LineTransformerConfig,
+} from "@trionesdev/label-designer-core";
 
 export type {LineOrientation, LineEndpoints};
 
 export type LineTransformerProps = Omit<
-  TransformerLineConfig,
+  LineTransformerConfig,
   "nodes" | "displayEnabled"
 > & {
   /** 是否显示；false 时即使已附着节点也不绘制 */
@@ -34,14 +34,14 @@ export type LineTransformerHandle = {
 };
 
 /**
- * React 薄封装：内部使用命令式 {@link TransformerLine}，对外保持 ref Handle API。
+ * React 薄封装：内部使用命令式 {@link LineTransformer}，对外保持 ref Handle API。
  */
 export const LineTransformer = forwardRef<
   LineTransformerHandle,
   LineTransformerProps
 >((props, ref) => {
   const hostRef = useRef<Konva.Group>(null);
-  const trRef = useRef<TransformerLine | null>(null);
+  const trRef = useRef<Transformer | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
 
@@ -51,7 +51,7 @@ export const LineTransformer = forwardRef<
     if (!layer) return;
 
     const {visible = true, ...config} = propsRef.current;
-    const tr = new TransformerLine({
+    const tr = new Transformer({
       ...config,
       displayEnabled: visible,
     });
@@ -112,7 +112,7 @@ export const LineTransformer = forwardRef<
     [],
   );
 
-  // 占位节点：用于拿到 Layer；TransformerLine 作为同层兄弟命令式挂载，避免被 react-konva reconcile 清掉
+  // 占位节点：用于拿到 Layer；LineTransformer 作为同层兄弟命令式挂载，避免被 react-konva reconcile 清掉
   return <Group ref={hostRef} listening={false} />;
 });
 

@@ -1,5 +1,5 @@
 {
-  "name": "label-designer-core",
+  "name": "@trionesdev/label-designer-core",
   "version": "0.0.1",
   "description": "",
   "module": "dist/esm/index.js",

@@ -1,6 +1,6 @@
 import Konva from "konva";
 
-export type AnchorName =
+export type RectAnchorName =
   | "top-left"
   | "top-center"
   | "top-right"
@@ -27,7 +27,12 @@ export type RectTransformerConfig = Konva.ContainerConfig & {
    * 2. 对目标节点及其子 Shape 关闭 strokeScaleEnabled，缩放时线宽不变
    */
   ignoreStroke?: boolean;
-  enabledAnchors?: AnchorName[];
+  /**
+   * 外部开关：为 false 时即使已附着节点也不显示（如悬浮预览 / 切换类型）。
+   * 与 Konva.Node#visible 不同，forceUpdate 会尊重此开关。
+   */
+  displayEnabled?: boolean;
+  enabledAnchors?: RectAnchorName[];
   borderEnabled?: boolean;
   borderStroke?: string;
   borderStrokeWidth?: number;
@@ -41,7 +46,7 @@ export type RectTransformerConfig = Konva.ContainerConfig & {
   boundBoxFunc?: (oldBox: RectTransformerBox, newBox: RectTransformerBox) => RectTransformerBox;
 };
 
-const ALL_ANCHORS: AnchorName[] = [
+const ALL_ANCHORS: RectAnchorName[] = [
   "top-left",
   "top-center",
   "top-right",
@@ -52,7 +57,7 @@ const ALL_ANCHORS: AnchorName[] = [
   "bottom-right",
 ];
 
-const ANCHOR_CURSORS: Record<AnchorName, string> = {
+const ANCHOR_CURSORS: Record<RectAnchorName, string> = {
   "top-left": "nwse-resize",
   "top-center": "ns-resize",
   "top-right": "nesw-resize",
@@ -121,7 +126,7 @@ const applyStrokeScaleEnabled = (nodes: Konva.Node[], enabled: boolean) => {
   });
 };
 
-const getAnchorPosition = (box: RectTransformerBox, name: AnchorName) => {
+const getAnchorPosition = (box: RectTransformerBox, name: RectAnchorName) => {
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   const right = box.x + box.width;
@@ -149,7 +154,7 @@ const getAnchorPosition = (box: RectTransformerBox, name: AnchorName) => {
 
 const resizeBoxByAnchor = (
   startBox: RectTransformerBox,
-  anchor: AnchorName,
+  anchor: RectAnchorName,
   pointer: {x: number; y: number},
   keepRatio: boolean,
 ): RectTransformerBox => {
@@ -283,16 +288,17 @@ export class RectTransformer extends Konva.Group {
   private _attachedNodes: Konva.Node[] = [];
   private _box: RectTransformerBox | null = null;
   private _border: Konva.Rect | null = null;
-  private _anchors: Map<AnchorName, Konva.Rect> = new Map();
+  private _anchors: Map<RectAnchorName, Konva.Rect> = new Map();
   private _transforming: {
-    anchor: AnchorName;
+    anchor: RectAnchorName;
     startBox: RectTransformerBox;
   } | null = null;
 
   private _rotateEnabled = false;
   private _anchorsEnabled = true;
+  private _displayEnabled = true;
   private _ignoreStroke = false;
-  private _enabledAnchors: AnchorName[] = ALL_ANCHORS;
+  private _enabledAnchors: RectAnchorName[] = ALL_ANCHORS;
   private _borderEnabled = true;
   private _borderStroke = "#0096ff";
   private _borderStrokeWidth = 1;
@@ -313,6 +319,7 @@ export class RectTransformer extends Konva.Group {
       nodes,
       rotateEnabled = false,
       anchorsEnabled = true,
+      displayEnabled = true,
       ignoreStroke = false,
       enabledAnchors = ALL_ANCHORS,
       borderEnabled = true,
@@ -333,6 +340,7 @@ export class RectTransformer extends Konva.Group {
 
     this._rotateEnabled = rotateEnabled;
     this._anchorsEnabled = anchorsEnabled;
+    this._displayEnabled = displayEnabled;
     this._ignoreStroke = ignoreStroke;
     this._enabledAnchors = enabledAnchors;
     this._borderEnabled = borderEnabled;
@@ -402,6 +410,17 @@ export class RectTransformer extends Konva.Group {
     return this;
   }
 
+  displayEnabled(): boolean;
+  displayEnabled(value: boolean): this;
+  displayEnabled(value?: boolean): boolean | this {
+    if (value === undefined) {
+      return this._displayEnabled;
+    }
+    this._displayEnabled = value;
+    this._updateUI();
+    return this;
+  }
+
   anchorsEnabled(): boolean;
   anchorsEnabled(value: boolean): this;
   anchorsEnabled(value?: boolean): boolean | this {
@@ -413,9 +432,9 @@ export class RectTransformer extends Konva.Group {
     return this;
   }
 
-  enabledAnchors(): AnchorName[];
-  enabledAnchors(anchors: AnchorName[]): this;
-  enabledAnchors(anchors?: AnchorName[]): AnchorName[] | this {
+  enabledAnchors(): RectAnchorName[];
+  enabledAnchors(anchors: RectAnchorName[]): this;
+  enabledAnchors(anchors?: RectAnchorName[]): RectAnchorName[] | this {
     if (anchors === undefined) {
       return this._enabledAnchors;
     }
@@ -492,7 +511,8 @@ export class RectTransformer extends Konva.Group {
 
   private _updateUI() {
     const padded = this._paddedBox();
-    const show = this._attachedNodes.length > 0 && padded != null;
+    const show =
+      this._displayEnabled && this._attachedNodes.length > 0 && padded != null;
 
     this.visible(show);
     if (!show || !padded) return;
@@ -543,7 +563,7 @@ export class RectTransformer extends Konva.Group {
   }
 
   private _handleAnchorMouseDown(
-    anchor: AnchorName,
+    anchor: RectAnchorName,
     e: Konva.KonvaEventObject<MouseEvent>,
   ) {
     e.cancelBubble = true;
