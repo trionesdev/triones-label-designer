@@ -1,6 +1,6 @@
-import React, {FC, PropsWithChildren, useEffect, useRef, useState} from "react";
+import React, {FC, PropsWithChildren, useEffect, useMemo, useRef, useState} from "react";
 import styled from "@emotion/styled";
-import {Layer, Stage} from "react-konva";
+import {Layer, Stage, Transformer} from "react-konva";
 import Konva from "konva";
 import {observer} from "@formily/reactive-react";
 import {Rule} from "./Rule";
@@ -16,9 +16,13 @@ const Widget = styled.div`
 `
 
 export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
-  const tree = useLabelDesigner()!.tree
   const widgetRef = useRef<HTMLDivElement>(null)
+  const componentsLayerRef = useRef<Konva.Layer>(null)
+  const engine = useLabelDesigner()
+  const tree = useLabelDesigner()!.tree
+  const selectedNode = useLabelDesigner()!.selectedNode
   const [offset, setOffset] = useState({x: -200, y: -200})
+
   useDroppable({
     id: 'viewport',
     element: widgetRef,
@@ -68,6 +72,26 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
     },
   })
 
+  const transformerRef = useRef<Konva.Transformer>(null)
+
+  const selectComp = useMemo(() => {
+    console.log("selectedNode", selectedNode)
+    if (selectedNode) {
+      return componentsLayerRef.current?.findOne(`#${selectedNode.id}`)
+    } else {
+      return null
+    }
+  }, [selectedNode])
+
+  useEffect(() => {
+    if (transformerRef.current && selectComp) {
+      transformerRef.current.nodes([selectComp])
+      transformerRef.current.getLayer()?.batchDraw()
+    }
+  }, [selectComp])
+
+  console.log("selectComp", selectComp?.getClientRect())
+
   useEffect(() => {
     const el = widgetRef.current
     if (!el) return
@@ -90,9 +114,19 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
 
   return <Widget ref={widgetRef}>
     {size.width > 0 && size.height > 0 && (
-      <Stage width={size.width} height={size.height} onMouseDown={handleStageMouseDown}>
-        <Layer offsetX={offset.x} offsetY={offset.y}>
+      <Stage width={size.width} height={size.height} onMouseDown={handleStageMouseDown} onClick={(e) => {
+        // engine?.setSelectedNode(undefined)
+      }}>
+        <Layer ref={componentsLayerRef} offsetX={offset.x} offsetY={offset.y}>
           <TreeNodeWidget treeNode={tree}/>
+        </Layer>
+        <Layer>
+          < Transformer
+            ref={transformerRef}
+            rotateEnabled={false}
+            visible={selectedNode != null}
+            enabledAnchors={[ 'middle-right', 'middle-left']}
+          />
         </Layer>
         <Rule width={size.width} height={size.height} offsetX={offset.x} offsetY={offset.y}/>
       </Stage>

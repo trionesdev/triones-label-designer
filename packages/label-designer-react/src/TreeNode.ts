@@ -1,5 +1,6 @@
 import {ILdSchema} from "./LdSchema";
 import {define, observable} from "@formily/reactive";
+import {LabelDesignerEngine} from "./LabelDesignerEngine";
 
 const createId = () => globalThis.crypto.randomUUID()
 
@@ -11,6 +12,7 @@ export interface ITreeNode {
   y?: number
   schema: ILdSchema
   children?: ITreeNode[]
+  engine?: LabelDesignerEngine
 }
 
 export class TreeNode {
@@ -23,6 +25,7 @@ export class TreeNode {
   y?: number
   schema!: ILdSchema
   children?: TreeNode[]
+  engine?: LabelDesignerEngine
 
   constructor(node: ITreeNode, parent?: TreeNode) {
     if (node instanceof TreeNode) {
@@ -34,6 +37,8 @@ export class TreeNode {
     this.x = node.x || 0;
     this.y = node.y || 0;
     this.schema = node.schema
+    this.engine = node.engine || parent?.engine;
+
     if (parent) {
       this.root = parent?.root;
       this.parent = parent;
@@ -41,6 +46,8 @@ export class TreeNode {
       this.root = this;
       this.parent = undefined;
     }
+
+    this.engine?.treeNodes.set(this.id, this);
 
     if (node) {
       this.from(node);
@@ -61,6 +68,8 @@ export class TreeNode {
     if (node.id && node.id !== this.id) {
       // TreeNodes.delete(this.id);
       // TreeNodes.set(node.id, this);
+      this.engine?.treeNodes.delete(this.id!);
+      this.engine?.treeNodes.set(node.id, this);
       this.id = node.id;
     }
     if (node.componentName) {
@@ -71,6 +80,7 @@ export class TreeNode {
     if (node.children) {
       this.children =
         node.children?.map?.((node) => {
+          node.engine = this.engine;
           return new TreeNode(node, this);
         }) || [];
     }
@@ -78,7 +88,18 @@ export class TreeNode {
 
   addChild(child: TreeNode) {
     this.children = this.children || [];
+    if (child.isSourceNode) {
+      child.id = createId();
+      child.isSourceNode = false;
+    }
+    child.parent = this;
+    child.root = this.root;
+    child.engine = this.engine;
     this.children.push(child);
     return child;
+  }
+
+  selectNode() {
+    this.engine?.setSelectedNode(this)
   }
 }

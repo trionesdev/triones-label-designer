@@ -4,6 +4,7 @@ import React, {useEffect, useRef, useState} from "react";
 import Konva from "konva";
 import {DesignerCore} from "../../externals";
 import createResource = DesignerCore.createResource;
+import {useTree} from "../../hooks";
 
 type RectProps = {
   x?: number,
@@ -13,11 +14,12 @@ type RectProps = {
 }
 
 export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}) => {
+  const tree = useTree()
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
-    width:w,
-    height:h,
+    width: w,
+    height: h,
   })
 
   const handleTransform = () => {
@@ -37,16 +39,20 @@ export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}
     transformerRef.current?.forceUpdate()
   }
 
-  useEffect(() => {
-    if (transformerRef.current && groupRef.current) {
-      transformerRef.current.nodes([groupRef.current])
-      transformerRef.current.getLayer()?.batchDraw()
-    }
-  }, [box])
+  // useEffect(() => {
+  //   if (transformerRef.current && groupRef.current) {
+  //     transformerRef.current.nodes([groupRef.current])
+  //     transformerRef.current.getLayer()?.batchDraw()
+  //   }
+  // }, [box])
 
   return (
     <>
-      <Group ref={groupRef} x={x} y={y} draggable onTransform={handleTransform}>
+      <Group id={tree?.id} ref={groupRef} x={x} y={y} draggable
+             onClick={(e) => {
+               tree?.selectNode()
+             }}
+             onTransform={handleTransform}>
         <KonvaRect stroke={"black"} strokeWidth={2} width={box.width}
                    height={box.height}/>
       </Group>

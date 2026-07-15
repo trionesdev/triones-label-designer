@@ -12,7 +12,7 @@ import {
   Rect,
   Circle,
   QrCode,
-  Barcode, Image
+  Barcode, Image, Line
 } from "@trionesdev/label-designer-react";
 import {useEffect, useState} from "react";
 
@@ -36,6 +36,7 @@ function App() {
           }
         },
         {
+          'id': 'test1111',
           'component-name': 'Rect',
           'component-props': {
             width: 100,
@@ -51,9 +52,9 @@ function App() {
       <LabelDesigner value={data}>
         <StudioPanel>
           <ResourcesPanel>
-            <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect, Circle, QrCode, Barcode, Image]}/>
+            <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect, Circle, QrCode, Barcode, Image, Line]}/>
           </ResourcesPanel>
-          <WorkbenchPanel components={{Label, Text, Rect, Circle, QrCode, Barcode, Image}}>
+          <WorkbenchPanel components={{Label, Text, Rect, Circle, QrCode, Barcode, Image, Line}}>
             <ViewportWidget/>
           </WorkbenchPanel>
         </StudioPanel>

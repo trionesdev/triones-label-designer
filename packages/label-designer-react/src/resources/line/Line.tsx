@@ -2,6 +2,9 @@ import React, {useState} from "react";
 import {LdFC} from "../../types";
 import {Rect, Group, Line as KonvaLine} from "react-konva";
 import Konva from "konva";
+import {DesignerCore} from "../../externals";
+import createResource = DesignerCore.createResource;
+import {useTree} from "../../hooks";
 
 export const DashedLineSchema = {
   type: 'dashed-line',
@@ -20,8 +23,8 @@ export const DashedLineSchema = {
   }
 }
 
-type DashedLineProps = {
-  id?: string
+type LineProps = {
+
   startX?: number, startY?: number, endX?: number, endY?: number,
   dash?: number[]
   strokeWidth?: number
@@ -41,15 +44,16 @@ const setAnchorAtCenter = (anchor: Konva.Node, centerX: number, centerY: number)
   anchor.position({x: centerX - ANCHOR_HALF, y: centerY - ANCHOR_HALF})
 }
 
-export const Line: LdFC<DashedLineProps> = ({
-                                              id,
-                                              startX = 0,
-                                              startY = 0,
-                                              endX = 100,
-                                              endY = 100,
-                                              dash = [6, 4],
-                                              strokeWidth = 1,
-                                            }) => {
+export const Line: LdFC<LineProps> = ({
+
+                                        startX = 0,
+                                        startY = 0,
+                                        endX = 100,
+                                        endY = 100,
+                                        dash = [6, 4],
+                                        strokeWidth = 1,
+                                      }) => {
+  const tree = useTree()
   const [points, setPoints] = useState([startX, startY, endX, endY])
   const [selected, setSelected] = useState(false)
 
@@ -115,9 +119,13 @@ export const Line: LdFC<DashedLineProps> = ({
 
   return (
     <Group
+      id={tree?.id}
       x={x1}
       y={y1}
       draggable
+      onClick={(e) => {
+
+      }}
       onDragEnd={handleGroupDragEnd}
     >
       <KonvaLine
@@ -127,6 +135,8 @@ export const Line: LdFC<DashedLineProps> = ({
         dash={dash}
         hitStrokeWidth={10}
         onClick={() => {
+          console.log("selected",tree)
+          tree?.selectNode()
           setSelected(true)
         }}
       />
@@ -175,3 +185,17 @@ export const Line: LdFC<DashedLineProps> = ({
     </Group>
   )
 }
+Line.Resource = createResource([
+  {
+    name: 'Line',
+    title: '直线',
+    icon: "LineIcon",
+    schema: {
+      'component-name': 'Line',
+      'component-props': {
+        w: 100,
+        h: 100
+      }
+    }
+  }
+])

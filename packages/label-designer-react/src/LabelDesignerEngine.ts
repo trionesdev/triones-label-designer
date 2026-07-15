@@ -1,7 +1,7 @@
 import {TreeNode} from "./TreeNode";
 import {define, observable} from "@formily/reactive";
 import React from "react";
-import {LucideText, RectangleHorizontal, Circle, QrCode, Barcode,Image} from "lucide-react"
+import {LucideText, RectangleHorizontal, Circle, QrCode, Barcode, Image, Minus} from "lucide-react"
 
 export type DesignerIcon = React.ComponentType<{ size?: number | string }>
 
@@ -18,7 +18,10 @@ export class LabelDesignerEngine {
     'QrCodeIcon': QrCode,
     "BarcodeIcon": Barcode,
     'ImageIcon': Image,
+    "LineIcon": Minus
   }
+  treeNodes: Map<string, TreeNode> = new Map<string, TreeNode>();
+  selectedNode?: TreeNode
 
   constructor(args: ILabelDesignerEngine) {
     this.tree = args.tree || new TreeNode({
@@ -30,14 +33,16 @@ export class LabelDesignerEngine {
           height: 600
         }
       },
-      children: []
+      children: [],
+      engine: this
     })
     this.makeObservable()
   }
 
   makeObservable() {
     define(this, {
-      tree: observable.ref
+      tree: observable.ref,
+      selectedNode: observable.ref,
     })
   }
 
@@ -48,6 +53,14 @@ export class LabelDesignerEngine {
   getIcon(name?: string): DesignerIcon | undefined {
     if (!name) return
     return this.icons[name]
+  }
+
+  setSelectedNode(node: TreeNode | undefined) {
+    this.selectedNode = node
+  }
+
+  getSelectedNode(): TreeNode | undefined {
+    return this.selectedNode
   }
 
 }
