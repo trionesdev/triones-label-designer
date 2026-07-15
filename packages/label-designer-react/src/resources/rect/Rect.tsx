@@ -16,35 +16,27 @@ type RectProps = {
 export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}) => {
   const tree = useTree()
   const groupRef = useRef<Konva.Group>(null)
-  const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
     width: w,
     height: h,
   })
 
   const handleTransform = () => {
-    const group = groupRef.current
-    if (!group) return
+    // const group = groupRef.current
+    // if (!group) return
+    //
+    // const scaleX = group.scaleX()
+    // const scaleY = group.scaleY()
+    //
+    // setBox(prev => ({
+    //   width: Math.max(20, prev.width * scaleX),
+    //   height: Math.max(20, prev.height * scaleY),
+    // }))
+    //
+    // group.scaleX(1)
+    // group.scaleY(1)
 
-    const scaleX = group.scaleX()
-    const scaleY = group.scaleY()
-
-    setBox(prev => ({
-      width: Math.max(20, prev.width * scaleX),
-      height: Math.max(20, prev.height * scaleY),
-    }))
-
-    group.scaleX(1)
-    group.scaleY(1)
-    transformerRef.current?.forceUpdate()
   }
-
-  // useEffect(() => {
-  //   if (transformerRef.current && groupRef.current) {
-  //     transformerRef.current.nodes([groupRef.current])
-  //     transformerRef.current.getLayer()?.batchDraw()
-  //   }
-  // }, [box])
 
   return (
     <>
@@ -52,14 +44,13 @@ export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}
              onClick={(e) => {
                tree?.selectNode()
              }}
+             onDragMove={(e) => {
+               console.log(e.target.x(), e.target.y())
+             }}
              onTransform={handleTransform}>
         <KonvaRect stroke={"black"} strokeWidth={2} width={box.width}
                    height={box.height}/>
       </Group>
-      {/*< Transformer*/}
-      {/*  ref={transformerRef}*/}
-      {/*  rotateEnabled={false}*/}
-      {/*/>*/}
     </>
   )
 }
