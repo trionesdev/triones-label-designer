@@ -71,6 +71,7 @@ const ANCHOR_CURSORS: Record<RectAnchorName, string> = {
 const MIN_SIZE = 5;
 const EVENT_NS = "transformer";
 const DRAG_NS = "transformerDrag";
+const SELF_DRAG_NS = "transformerSelfDrag";
 
 const getNodesClientRect = (
   nodes: Konva.Node[],
@@ -283,15 +284,24 @@ const applyBoxToNodes = (
  * const tr = new Transformer({ nodes: [rect], ignoreStroke: true });
  * layer.add(tr);
  * ```
+ *
+ * draggable 为 true 时，包围盒内部区域可拖拽，拖拽会同步移动附着节点
+ * （并在节点上触发 dragmove / dragend）。注意此时包围盒会拦截其下节点的点击事件。
  */
 export class RectTransformer extends Konva.Group {
   private _attachedNodes: Konva.Node[] = [];
   private _box: RectTransformerBox | null = null;
+  private _back: Konva.Rect | null = null;
   private _border: Konva.Rect | null = null;
   private _anchors: Map<RectAnchorName, Konva.Rect> = new Map();
   private _transforming: {
     anchor: RectAnchorName;
     startBox: RectTransformerBox;
+  } | null = null;
+  private _selfDragStart: {
+    groupPosition: {x: number; y: number};
+    groupAbsolutePosition: {x: number; y: number};
+    nodeAbsolutePositions: {x: number; y: number}[];
   } | null = null;
 
   private _rotateEnabled = false;
@@ -356,6 +366,7 @@ export class RectTransformer extends Konva.Group {
     this._boundBoxFunc = boundBoxFunc;
 
     this._buildUI();
+    this._bindSelfDrag();
 
     if (nodes?.length) {
       this.nodes(nodes);
@@ -455,6 +466,24 @@ export class RectTransformer extends Konva.Group {
   }
 
   private _buildUI() {
+    // 透明命中区域：draggable 时提供整块可拖拽的 hit 区域（Group 自身无法被命中）
+    this._back = new Konva.Rect({
+      name: "back",
+      fill: "transparent",
+      listening: this.draggable(),
+    });
+    this._back.on("mouseenter", (evt) => {
+      if (!this.draggable()) return;
+      const container = evt.target.getStage()?.container();
+      if (container) container.style.cursor = "move";
+    });
+    this._back.on("mouseleave", (evt) => {
+      if (this._transforming || this._selfDragStart) return;
+      const container = evt.target.getStage()?.container();
+      if (container) container.style.cursor = "default";
+    });
+    this.add(this._back);
+
     this._border = new Konva.Rect({
       stroke: this._borderStroke,
       strokeWidth: this._borderStrokeWidth,
@@ -517,6 +546,16 @@ export class RectTransformer extends Konva.Group {
     this.visible(show);
     if (!show || !padded) return;
 
+    if (this._back) {
+      this._back.listening(this.draggable());
+      this._back.setAttrs({
+        x: padded.x,
+        y: padded.y,
+        width: padded.width,
+        height: padded.height,
+      });
+    }
+
     if (this._border) {
       this._border.visible(this._borderEnabled);
       this._border.setAttrs({
@@ -542,9 +581,56 @@ export class RectTransformer extends Konva.Group {
     });
   }
 
+  /**
+   * Group 被拖拽时（需要 draggable: true），把位移同步到附着节点。
+   * UI 子节点使用绝对坐标绘制，因此拖拽结束后将 Group 位置复位并重算。
+   */
+  private _bindSelfDrag() {
+    this.on(`dragstart.${SELF_DRAG_NS}`, () => {
+      this._selfDragStart = {
+        groupPosition: this.position(),
+        groupAbsolutePosition: this.getAbsolutePosition(),
+        nodeAbsolutePositions: this._attachedNodes.map((node) =>
+          node.getAbsolutePosition(),
+        ),
+      };
+      this._attachedNodes.forEach((node) => node.fire("dragstart"));
+    });
+
+    this.on(`dragmove.${SELF_DRAG_NS}`, () => {
+      const start = this._selfDragStart;
+      if (!start) return;
+
+      const abs = this.getAbsolutePosition();
+      const dx = abs.x - start.groupAbsolutePosition.x;
+      const dy = abs.y - start.groupAbsolutePosition.y;
+
+      this._attachedNodes.forEach((node, index) => {
+        const origin = start.nodeAbsolutePositions[index];
+        node.setAbsolutePosition({x: origin.x + dx, y: origin.y + dy});
+        node.fire("dragmove");
+      });
+      this.getLayer()?.batchDraw();
+    });
+
+    this.on(`dragend.${SELF_DRAG_NS}`, () => {
+      const start = this._selfDragStart;
+      if (!start) return;
+      this._selfDragStart = null;
+
+      this.position(start.groupPosition);
+      this._attachedNodes.forEach((node) => node.fire("dragend"));
+      this.forceUpdate();
+    });
+
+    this.on(`draggableChange.${SELF_DRAG_NS}`, () => {
+      this._back?.listening(this.draggable());
+    });
+  }
+
   private _attachNodeListeners() {
     const onNodeChange = () => {
-      if (this._transforming) return;
+      if (this._transforming || this._selfDragStart) return;
       this.forceUpdate();
     };
 

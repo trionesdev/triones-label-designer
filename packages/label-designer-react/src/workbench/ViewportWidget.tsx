@@ -8,12 +8,6 @@ import {TreeNodeWidget} from "../TreeNodeWidget";
 import {useLabelDesigner} from "../hooks";
 import {useDragDropMonitor, useDroppable} from "@dnd-kit/react";
 import {RectTransformer} from "@trionesdev/label-designer-core";
-// import {
-//   LineTransformer,
-//   LineTransformerHandle,
-//   RectTransformer,
-//   RectTransformerHandle,
-// } from "../transformer";
 
 
 const Widget = styled.div`
@@ -116,13 +110,6 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
   const activeComp = selectComp ?? hoverComp
   const showAnchors = selectComp != null
 
-  const lineOrientation = useMemo(() => {
-    const props = activeNodeMeta?.schema?.['component-props'] as
-      | { orientation?: 'horizontal' | 'vertical' }
-      | undefined
-    return props?.orientation
-  }, [activeNodeMeta])
-
   useEffect(() => {
     // const rectTr = rectTransformerRef.current
     // const lineTr = lineTransformerRef.current
@@ -148,6 +135,7 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
       const tr = new RectTransformer({
         keepRatio: true,
         ignoreStroke: true,
+        draggable: true,
         nodes: [activeComp!],
       });
       transformerLayerRef.current?.add(tr);
@@ -210,19 +198,6 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
           <TreeNodeWidget treeNode={tree}/>
         </Layer>
         <Layer ref={transformerLayerRef}>
-          {/*<RectTransformer*/}
-          {/*  ref={rectTransformerRef}*/}
-          {/*  rotateEnabled={false}*/}
-          {/*  visible={!isLine && activeComp != null}*/}
-          {/*  anchorsEnabled={showAnchors}*/}
-          {/*  ignoreStroke={ true}*/}
-          {/*/>*/}
-          {/*<LineTransformer*/}
-          {/*  ref={lineTransformerRef}*/}
-          {/*  orientation={lineOrientation}*/}
-          {/*  visible={isLine && activeComp != null}*/}
-          {/*  anchorsEnabled={showAnchors}*/}
-          {/*/>*/}
         </Layer>
         <Rule width={size.width} height={size.height} offsetX={offset.x} offsetY={offset.y}/>
       </Stage>

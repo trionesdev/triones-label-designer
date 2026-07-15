@@ -73,6 +73,7 @@ export const RectTransformer = forwardRef<
       ignoreStroke = false,
       enabledAnchors,
       keepRatio,
+      draggable,
     } = props;
 
     tr.displayEnabled(visible);
@@ -84,12 +85,16 @@ export const RectTransformer = forwardRef<
     if (keepRatio !== undefined) {
       tr.keepRatio(keepRatio);
     }
+    if (draggable !== undefined) {
+      tr.draggable(draggable);
+    }
   }, [
     props.visible,
     props.anchorsEnabled,
     props.ignoreStroke,
     props.enabledAnchors,
     props.keepRatio,
+    props.draggable,
   ]);
 
   useImperativeHandle(
