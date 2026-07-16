@@ -1,4 +1,4 @@
-import {ITreeNode} from "../TreeNode";
+import {ITreeNode} from "../model/TreeNode";
 import {ILdSchema} from "../LdSchema";
 
 export const transformSchemaToTreeNode = (value: ILdSchema): ITreeNode => {

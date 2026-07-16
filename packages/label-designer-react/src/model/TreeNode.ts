@@ -1,6 +1,6 @@
-import {ILdSchema} from "./LdSchema";
+import {ILdSchema} from "../LdSchema";
 import {define, observable} from "@formily/reactive";
-import {LabelDesignerEngine} from "./LabelDesignerEngine";
+import {Operation} from "./Operation";
 
 const createId = () => globalThis.crypto.randomUUID()
 
@@ -12,7 +12,7 @@ export interface ITreeNode {
   y?: number
   schema: ILdSchema
   children?: ITreeNode[]
-  engine?: LabelDesignerEngine
+  operation?: Operation
 }
 
 export class TreeNode {
@@ -25,7 +25,7 @@ export class TreeNode {
   y?: number
   schema!: ILdSchema
   children?: TreeNode[]
-  engine?: LabelDesignerEngine
+  operation?: Operation
 
   constructor(node: ITreeNode, parent?: TreeNode) {
     if (node instanceof TreeNode) {
@@ -37,7 +37,7 @@ export class TreeNode {
     this.x = node.x || 0;
     this.y = node.y || 0;
     this.schema = node.schema
-    this.engine = node.engine || parent?.engine;
+    this.operation = node.operation || parent?.operation
 
     if (parent) {
       this.root = parent?.root;
@@ -47,7 +47,7 @@ export class TreeNode {
       this.parent = undefined;
     }
 
-    this.engine?.treeNodes.set(this.id, this);
+    this.operation!.engine.setTreeNode(this.id, this);
 
     if (node) {
       this.from(node);
@@ -66,10 +66,8 @@ export class TreeNode {
     if (!node) return;
 
     if (node.id && node.id !== this.id) {
-      // TreeNodes.delete(this.id);
-      // TreeNodes.set(node.id, this);
-      this.engine?.treeNodes.delete(this.id!);
-      this.engine?.treeNodes.set(node.id, this);
+      this.operation?.engine?.deleteTreeNode(this.id!);
+      this.operation?.engine?.setTreeNode(node.id, this);
       this.id = node.id;
     }
     if (node.componentName) {
@@ -80,7 +78,7 @@ export class TreeNode {
     if (node.children) {
       this.children =
         node.children?.map?.((node) => {
-          node.engine = this.engine;
+          node.operation = this.operation!;
           return new TreeNode(node, this);
         }) || [];
     }
@@ -94,12 +92,18 @@ export class TreeNode {
     }
     child.parent = this;
     child.root = this.root;
-    child.engine = this.engine;
+    child.operation = this.operation;
     this.children.push(child);
     return child;
   }
 
-  selectNode() {
-    this.engine?.setSelectedNode(this)
+  get designerProps() {
+    return this.operation?.engine?.getDesignerResourceByNode(this)?.designerProps?.propsSchema || {}
   }
+
+  selectNode() {
+    this.operation!.selectionNode = this;
+  }
+
+
 }

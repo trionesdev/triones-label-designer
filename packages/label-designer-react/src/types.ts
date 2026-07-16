@@ -1,6 +1,6 @@
 import React from "react";
 import {ILdSchema} from "./LdSchema";
-import {TreeNode} from "./TreeNode";
+import {TreeNode} from "./model/TreeNode";
 
 export interface IResource {
   name: string;

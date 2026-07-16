@@ -5,7 +5,7 @@ import Konva from "konva";
 import {observer} from "@formily/reactive-react";
 import {Rule} from "./Rule";
 import {TreeNodeWidget} from "../TreeNodeWidget";
-import {useLabelDesigner} from "../hooks";
+import {useLabelDesigner, useOperation} from "../hooks";
 import {useDragDropMonitor, useDroppable} from "@dnd-kit/react";
 import {RectTransformer} from "@trionesdev/label-designer-core";
 
@@ -33,8 +33,8 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
   const componentsLayerRef = useRef<Konva.Layer>(null)
   const transformerLayerRef = useRef<Konva.Layer>(null)
   const engine = useLabelDesigner()
-  const tree = useLabelDesigner()!.tree
-  const selectedNode = useLabelDesigner()!.selectedNode
+  const operation = useOperation()
+  const {tree, selectionNode} = operation!
   const [offset, setOffset] = useState({x: -200, y: -200})
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null)
 
@@ -70,6 +70,7 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
       const node = event.operation.source?.data?.source?.node
       node.x = x + offset.x
       node.y = y + offset.y
+      node.operation = operation
       tree.addChild(node)
       console.log("tree", tree)
     },
@@ -84,28 +85,28 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
   )
 
   const activeNodeMeta = useMemo(() => {
-    if (selectedNode) {
-      return selectedNode
+    if (selectionNode) {
+      return selectionNode
     }
     if (hoveredNodeId) {
       return engine?.treeNodes.get(hoveredNodeId)
     }
     return undefined
-  }, [selectedNode, hoveredNodeId, engine?.treeNodes])
+  }, [selectionNode, hoveredNodeId, engine?.treeNodes])
 
   const isLine = activeNodeMeta?.componentName === 'Line'
 
   const selectComp = useMemo(() => {
-    if (selectedNode) {
-      return componentsLayerRef.current?.findOne(`#${selectedNode.id}`) ?? null
+    if (selectionNode) {
+      return componentsLayerRef.current?.findOne(`#${selectionNode.id}`) ?? null
     }
     return null
-  }, [selectedNode])
+  }, [selectionNode])
 
   const hoverComp = useMemo(() => {
-    if (!hoveredNodeId || hoveredNodeId === selectedNode?.id) return null
+    if (!hoveredNodeId || hoveredNodeId === selectionNode?.id) return null
     return componentsLayerRef.current?.findOne(`#${hoveredNodeId}`) ?? null
-  }, [hoveredNodeId, selectedNode?.id])
+  }, [hoveredNodeId, selectionNode?.id])
 
   const activeComp = selectComp ?? hoverComp
   const showAnchors = selectComp != null
@@ -176,7 +177,7 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
 
   const handleStageMouseDown = (e: Konva.KonvaEventObject<MouseEvent>) => {
     if (e.target === e.target.getStage()) {
-      engine?.setSelectedNode(undefined)
+      operation?.clearSelectionNode()
     }
   }
 

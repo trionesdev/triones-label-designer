@@ -1,5 +1,5 @@
 import {IResource} from "./types";
-import {TreeNode} from "./TreeNode";
+import {TreeNode} from "./model/TreeNode";
 import {assign, concat, reduce} from "lodash-es";
 
 export namespace DesignerCore {

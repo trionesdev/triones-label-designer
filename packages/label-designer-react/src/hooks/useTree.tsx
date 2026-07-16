@@ -1,4 +1,4 @@
-import {TreeNode} from "../TreeNode";
+import {TreeNode} from "../model/TreeNode";
 import {useContext} from "react";
 import {TreeNodeContext} from "../context/TreeNodeContext";
 

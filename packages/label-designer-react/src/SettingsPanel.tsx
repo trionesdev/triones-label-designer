@@ -1,6 +1,6 @@
 import React, {useMemo} from "react";
 import {FC} from "react";
-import {useLabelDesigner} from "./hooks";
+import {useLabelDesigner, useOperation} from "./hooks";
 import {observer} from "@formily/reactive-react";
 import {createSchemaField, FormProvider} from "@formily/react";
 import styled from "@emotion/styled";
@@ -24,7 +24,7 @@ const SchemaField = createSchemaField({
 
 const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps}) => {
   const designer = useLabelDesigner()
-  const selectionNode = designer?.selectedNode
+  const {selectionNode} = useOperation()!
 
   const form = useMemo(() => {
 
@@ -34,9 +34,9 @@ const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, compon
       // values: selectionNode?.schema,
       effects() {
         onFormValuesChange((form: any) => {
-          selectionNode.schema = merge(selectionNode.schema,form.values);
-          if (selectionNode.root == selectionNode) {
-           
+          selectionNode!.schema = merge(selectionNode!.schema, form.values);
+          if (selectionNode!.root == selectionNode) {
+
           }
         });
       },
@@ -53,20 +53,20 @@ const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, compon
   const formRender = (children: React.ReactNode) => {
     const formComp = components?.['Form'];
     if (formComp) {
-      return React.createElement(formComp, { form, ...formProps }, children);
+      return React.createElement(formComp, {form, ...formProps}, children);
     } else {
-      return React.createElement(FormProvider, { form }, children);
+      return React.createElement(FormProvider, {form}, children);
     }
   };
 
   return <Panel className={className}>
-        <div className={`properties-body`}>
-          {formRender(
-            <SchemaField
-              components={components}
-              schema={selectionNode?.designerProps}
-            />,
-          )}
-        </div>
+    <div className={`properties-body`}>
+      {formRender(
+        <SchemaField
+          components={components}
+          schema={selectionNode?.designerProps}
+        />,
+      )}
+    </div>
   </Panel>
 })

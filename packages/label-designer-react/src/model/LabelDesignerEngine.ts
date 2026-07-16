@@ -1,7 +1,9 @@
 import {TreeNode} from "./TreeNode";
-import {define, observable} from "@formily/reactive";
+import {define} from "@formily/reactive";
 import React from "react";
-import {LucideText, RectangleHorizontal, Circle, QrCode, Barcode, Image, Minus} from "lucide-react"
+import {Barcode, Circle, Image, LucideText, Minus, QrCode, RectangleHorizontal} from "lucide-react"
+import {Operation} from "./Operation";
+import {IResource, LdFC} from "../types";
 
 export type DesignerIcon = React.ComponentType<{ size?: number | string }>
 
@@ -10,7 +12,6 @@ export interface ILabelDesignerEngine {
 }
 
 export class LabelDesignerEngine {
-  tree: TreeNode
   icons: Record<string, DesignerIcon> = {
     "TextIcon": LucideText,
     "RectIcon": RectangleHorizontal,
@@ -20,30 +21,18 @@ export class LabelDesignerEngine {
     'ImageIcon': Image,
     "LineIcon": Minus
   }
+  resources: Map<string, IResource> = new Map<string, IResource>();
   treeNodes: Map<string, TreeNode> = new Map<string, TreeNode>();
-  selectedNode?: TreeNode
+
+  operation: Operation
 
   constructor(args: ILabelDesignerEngine) {
-    this.tree = args.tree || new TreeNode({
-      componentName: 'Label',
-      schema: {
-        'component-name': 'Label',
-        'component-props': {
-          width: 1000,
-          height: 600
-        }
-      },
-      children: [],
-      engine: this
-    })
+    this.operation = new Operation({engine: this})
     this.makeObservable()
   }
 
   makeObservable() {
-    define(this, {
-      tree: observable.ref,
-      selectedNode: observable.ref,
-    })
+    define(this, {})
   }
 
   registerIcons(icons: Record<string, DesignerIcon>) {
@@ -55,12 +44,27 @@ export class LabelDesignerEngine {
     return this.icons[name]
   }
 
-  setSelectedNode(node: TreeNode | undefined) {
-    this.selectedNode = node
+  registerDesignerResources(components: Record<string, LdFC<any>>) {
+    Object.entries(components).forEach(([name, component]) => {
+      component.Resource?.forEach(item => {
+        this.resources.set(item.name, item)
+      })
+    })
   }
 
-  getSelectedNode(): TreeNode | undefined {
-    return this.selectedNode
+  getDesignerResource(componentName: string) {
+    return this.resources.get(componentName)
   }
 
+  getDesignerResourceByNode(node: TreeNode) {
+    return this.resources.get(node.componentName)
+  }
+
+  deleteTreeNode(id: string) {
+    this.treeNodes.delete(id)
+  }
+
+  setTreeNode(id: string, node: TreeNode) {
+    this.treeNodes.set(id, node)
+  }
 }
