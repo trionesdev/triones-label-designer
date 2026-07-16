@@ -61,7 +61,6 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
    */
   const formRender = (children: React.ReactNode) => {
     const formComp = components?.['Form'];
-    debugger
     if (!form){
       return null
     }
@@ -73,32 +72,14 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
   };
 
   return <Panel className={className}>
-    {/*<div className={`properties-body`}>*/}
-    {/*  {formRender(*/}
-    {/*    <SchemaField*/}
-    {/*      components={components}*/}
-    {/*      schema={{*/}
-    {/*        type: 'object',*/}
-    {/*        properties: {*/}
-    {/*          input: {*/}
-    {/*            type: 'string',*/}
-    {/*            'x-component': 'Input',*/}
-    {/*          },*/}
-    {/*          select: {*/}
-    {/*            type: 'string',*/}
-    {/*            'x-component': 'Select',*/}
-    {/*            'x-component-props': {*/}
-    {/*              style: {*/}
-    {/*                width: 200,*/}
-    {/*                marginTop: 20,*/}
-    {/*              },*/}
-    {/*            },*/}
-    {/*          },*/}
-    {/*        },*/}
-    {/*      }}*/}
-    {/*    />,*/}
-    {/*  )}*/}
-    {/*</div>*/}
+    <div className={`properties-body`}>
+      {formRender(
+        <SchemaField
+          components={components}
+          schema={selectionNode?.designerProps}
+        />,
+      )}
+    </div>
     {children}
   </Panel>
 })
