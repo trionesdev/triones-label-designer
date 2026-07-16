@@ -14,6 +14,7 @@ type SettingsPanelWidgetProps = {
    * form 组件属性
    */
   formProps?: Omit<any, 'form'>;
+  children?: React.ReactNode;
 };
 
 const Panel = styled.div`
@@ -26,11 +27,13 @@ const SchemaField = createSchemaField({
   components: {},
 });
 
-export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps}) => {
+export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps,children}) => {
   const operation = useOperation()
-  const selectionNode = operation?.selectionNode
+  const {selectionNode} = operation!
 
   const form = useMemo(() => {
+    console.log('selectionNode', selectionNode)
+    console.log('selectionNode', selectionNode?.designerProps)
     if (!selectionNode) {
       return createForm()
     }
@@ -58,6 +61,10 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
    */
   const formRender = (children: React.ReactNode) => {
     const formComp = components?.['Form'];
+    debugger
+    if (!form){
+      return null
+    }
     if (formComp) {
       return React.createElement(formComp, {form, ...formProps}, children);
     } else {
@@ -66,13 +73,32 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
   };
 
   return <Panel className={className}>
-    <div className={`properties-body`}>
-      {formRender(
-        <SchemaField
-          components={components}
-          schema={selectionNode?.designerProps}
-        />,
-      )}
-    </div>
+    {/*<div className={`properties-body`}>*/}
+    {/*  {formRender(*/}
+    {/*    <SchemaField*/}
+    {/*      components={components}*/}
+    {/*      schema={{*/}
+    {/*        type: 'object',*/}
+    {/*        properties: {*/}
+    {/*          input: {*/}
+    {/*            type: 'string',*/}
+    {/*            'x-component': 'Input',*/}
+    {/*          },*/}
+    {/*          select: {*/}
+    {/*            type: 'string',*/}
+    {/*            'x-component': 'Select',*/}
+    {/*            'x-component-props': {*/}
+    {/*              style: {*/}
+    {/*                width: 200,*/}
+    {/*                marginTop: 20,*/}
+    {/*              },*/}
+    {/*            },*/}
+    {/*          },*/}
+    {/*        },*/}
+    {/*      }}*/}
+    {/*    />,*/}
+    {/*  )}*/}
+    {/*</div>*/}
+    {children}
   </Panel>
 })

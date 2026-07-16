@@ -1,6 +1,46 @@
 import {SettingsPanel} from "@trionesdev/label-designer-react";
-import {Form, FormItem, Input, Switch} from "@trionesdev/formily-antd";
+import {Form, FormItem, Input,Select, Switch} from "@trionesdev/formily-antd";
+import {createForm} from "@formily/core";
+import {createSchemaField} from "@formily/react";
+
+
 
 export const AntdSettingsPanel = () => {
-  return <SettingsPanel components={{Form, FormItem, Input, Switch}}></SettingsPanel>
+
+  const form = createForm()
+
+  const SchemaField = createSchemaField({
+    components: {
+      Input,
+    },
+  })
+
+  return <SettingsPanel components={{Form, FormItem, Input,Select, Switch}}>
+<Form form={ form}>
+  <SchemaField
+    components={{
+      Select,
+    }}
+    schema={{
+      type: 'object',
+      properties: {
+        input: {
+          type: 'string',
+          'x-component': 'Input',
+        },
+        select: {
+          type: 'string',
+          'x-component': 'Select',
+          'x-component-props': {
+            style: {
+              width: 200,
+              marginTop: 20,
+            },
+          },
+        },
+      },
+    }}
+  ></SchemaField>
+</Form>
+  </SettingsPanel>
 }

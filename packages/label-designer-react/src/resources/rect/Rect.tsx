@@ -70,17 +70,19 @@ Rect.Resource = createResource([
       propsSchema: {
         type: 'object',
         properties: {
-          title: {
+          input: {
             type: 'string',
-            title: '标题',
-            'x-decorator': 'FormItem',
             'x-component': 'Input',
           },
-          required: {
+          select: {
             type: 'string',
-            title: '是否必填',
-            'x-decorator': 'FormItem',
-            'x-component': 'Switch',
+            'x-component': 'Select',
+            'x-component-props': {
+              style: {
+                width: 200,
+                marginTop: 20,
+              },
+            },
           },
         },
       },

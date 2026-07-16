@@ -4,6 +4,7 @@ import React, {useEffect, useRef, useState} from "react";
 import Konva from "konva";
 import {DesignerCore} from "../../externals";
 import createResource = DesignerCore.createResource;
+import {useTree} from "../../hooks";
 
 export const TextSchema = {
   type: 'text',
@@ -44,6 +45,7 @@ type TextProps = {
 }
 
 export const Text: LdFC<TextProps> = ({x = 0, y = 0, w = 150, h = 40, text, ...props}) => {
+  const tree = useTree()
   const groupRef = useRef<Konva.Group>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
   const [selected, setSelected] = useState(false)
@@ -71,6 +73,7 @@ export const Text: LdFC<TextProps> = ({x = 0, y = 0, w = 150, h = 40, text, ...p
 
   const handleSelect = () => {
     setSelected(true)
+    tree?.selectNode()
   }
 
   useEffect(() => {

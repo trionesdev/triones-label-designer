@@ -5,6 +5,7 @@ import classNames from "classnames";
 import {DesignerComponent} from "./types";
 import {SourceWidget} from "./SourceWidget";
 import {concat, reduce} from "lodash-es";
+import {useLabelDesigner} from "./hooks";
 
 
 
@@ -50,6 +51,7 @@ const Widget = styled.div<{ columns: number }>`
   }
 `
 export const ResourceGroup: FC<ResourcesWidgetProps> = ({columns = 1, title, sources, itemRender}) => {
+
   const [collapsed, setCollapsed] = useState(false)
 
   const scopeSources: DesignerComponent[] = reduce(
@@ -59,7 +61,6 @@ export const ResourceGroup: FC<ResourcesWidgetProps> = ({columns = 1, title, sou
     },
     [],
   );
-
   return <Widget columns={columns}>
     <div className={"header"}>
       <div className="title">{title}</div>

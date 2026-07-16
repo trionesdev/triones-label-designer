@@ -3,6 +3,7 @@ import styled from "@emotion/styled";
 import {LdFC} from "../types";
 import {WorkbenchContext} from "../context/WorkbenchContext";
 import {observer} from "@formily/reactive-react";
+import {useLabelDesigner} from "../hooks";
 
 type WorkbenchPanelProps = {
   components: Record<string, LdFC<any>>
@@ -16,6 +17,8 @@ const Panel = styled.div`
 `
 
 export const WorkbenchPanel: FC<PropsWithChildren<WorkbenchPanelProps>> = observer(({children, components}) => {
+  const engine = useLabelDesigner()
+  engine?.registerDesignerResources(components)
   return <WorkbenchContext.Provider
     value={{components: components}}>
     <Panel>{children}</Panel>
