@@ -1,7 +1,72 @@
-import React from "react";
+import React, {useMemo} from "react";
 import {FC} from "react";
+import {useLabelDesigner} from "./hooks";
+import {observer} from "@formily/reactive-react";
+import {createSchemaField, FormProvider} from "@formily/react";
+import styled from "@emotion/styled";
+import {createForm, onFormValuesChange} from "@formily/core";
+import {merge} from "lodash-es";
 
-type SettingsPanelWidgetProps = {};
-const SettingsPanel: FC<SettingsPanelWidgetProps> = () => {
-  return <></>
-}
+type SettingsPanelWidgetProps = {
+  className?: string;
+  components?: Record<string, React.ComponentType<any>>;
+  /**
+   * form 组件属性
+   */
+  formProps?: Omit<any, 'form'>;
+};
+
+const Panel = styled.div``
+
+const SchemaField = createSchemaField({
+  components: {},
+});
+
+const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps}) => {
+  const designer = useLabelDesigner()
+  const selectionNode = designer?.selectedNode
+
+  const form = useMemo(() => {
+
+
+    const form = createForm({
+      initialValues: selectionNode?.designerProps?.defaultProps,
+      // values: selectionNode?.schema,
+      effects() {
+        onFormValuesChange((form: any) => {
+          selectionNode.schema = merge(selectionNode.schema,form.values);
+          if (selectionNode.root == selectionNode) {
+           
+          }
+        });
+      },
+    });
+
+    form.setValues(selectionNode?.schema)
+    return form;
+  }, [selectionNode, selectionNode?.id]);
+
+  /**
+   * 如果有Form组件，则使用Form组件包裹，如果没有则使用FormProvider包裹
+   * @param children
+   */
+  const formRender = (children: React.ReactNode) => {
+    const formComp = components?.['Form'];
+    if (formComp) {
+      return React.createElement(formComp, { form, ...formProps }, children);
+    } else {
+      return React.createElement(FormProvider, { form }, children);
+    }
+  };
+
+  return <Panel className={className}>
+        <div className={`properties-body`}>
+          {formRender(
+            <SchemaField
+              components={components}
+              schema={selectionNode?.designerProps}
+            />,
+          )}
+        </div>
+  </Panel>
+})
