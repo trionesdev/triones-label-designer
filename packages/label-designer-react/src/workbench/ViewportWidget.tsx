@@ -97,6 +97,7 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
   const isLine = activeNodeMeta?.componentName === 'Line'
 
   const selectComp = useMemo(() => {
+    console.log('selectComp', selectionNode)
     if (selectionNode) {
       return componentsLayerRef.current?.findOne(`#${selectionNode.id}`) ?? null
     }
@@ -112,26 +113,6 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
   const showAnchors = selectComp != null
 
   useEffect(() => {
-    // const rectTr = rectTransformerRef.current
-    // const lineTr = lineTransformerRef.current
-    //
-    // if (isLine) {
-    //   rectTr?.nodes([])
-    //   if (activeComp) {
-    //     lineTr?.nodes([activeComp])
-    //   } else {
-    //     lineTr?.nodes([])
-    //   }
-    //   lineTr?.getLayer()?.batchDraw()
-    // } else {
-    //   lineTr?.nodes([])
-    //   if (activeComp) {
-    //     rectTr?.nodes([activeComp])
-    //   } else {
-    //     rectTr?.nodes([])
-    //   }
-    //   rectTr?.getLayer()?.batchDraw()
-    // }
     if (activeComp) {
       const tr = new RectTransformer({
         keepRatio: true,

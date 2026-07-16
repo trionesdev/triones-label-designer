@@ -16,19 +16,21 @@ type SettingsPanelWidgetProps = {
   formProps?: Omit<any, 'form'>;
 };
 
-const Panel = styled.div``
+const Panel = styled.div`
+  flex: 0 0 280px;
+  width: 280px;
+  border-left: 1px solid #ebeef5;
+`
 
 const SchemaField = createSchemaField({
   components: {},
 });
 
-const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps}) => {
+export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps}) => {
   const designer = useLabelDesigner()
   const {selectionNode} = useOperation()!
 
   const form = useMemo(() => {
-
-
     const form = createForm({
       initialValues: selectionNode?.designerProps?.defaultProps,
       // values: selectionNode?.schema,
@@ -58,7 +60,7 @@ const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, compon
       return React.createElement(FormProvider, {form}, children);
     }
   };
-
+console.log('selectionNode', selectionNode)
   return <Panel className={className}>
     <div className={`properties-body`}>
       {formRender(

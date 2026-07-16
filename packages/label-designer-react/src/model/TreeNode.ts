@@ -46,8 +46,10 @@ export class TreeNode {
       this.root = this;
       this.parent = undefined;
     }
+    if (!this.isSourceNode) {
+      this.operation?.engine.setTreeNode(this.id, this);
+    }
 
-    this.operation!.engine.setTreeNode(this.id, this);
 
     if (node) {
       this.from(node);

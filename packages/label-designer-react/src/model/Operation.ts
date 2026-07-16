@@ -32,6 +32,7 @@ export class Operation {
   makeObservable() {
     define(this, {
       tree: observable.ref,
+      selectionNode: observable,
     })
   }
 

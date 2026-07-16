@@ -8,3 +8,6 @@ allowBuilds:
   core-js-pure: true
   esbuild: true
   nx: true
+
+minimumReleaseAgeExclude:
+  - '@trionesdev/formily-antd@6.0.0-beta.1'

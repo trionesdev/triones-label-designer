@@ -3,6 +3,7 @@ export * from "./StudioPanel"
 export * from "./ResourcesPanel"
 export * from "./ResourceGroup"
 export * from './workbench';
+export * from "./SettingsPanel"
 
 export * from "./resources"
 

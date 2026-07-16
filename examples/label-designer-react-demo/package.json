@@ -10,9 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@trionesdev/formily-antd": "6.0.0-beta.1",
+    "@trionesdev/label-designer-react": "workspace:*",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "@trionesdev/label-designer-react": "workspace:*"
+    "react-dom": "^19.2.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

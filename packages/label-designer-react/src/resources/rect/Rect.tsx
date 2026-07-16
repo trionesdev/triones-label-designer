@@ -65,6 +65,25 @@ Rect.Resource = createResource([
         w: 100,
         h: 100
       }
-    }
+    },
+    designerProps: {
+      propsSchema: {
+        type: 'object',
+        properties: {
+          title: {
+            type: 'string',
+            title: '标题',
+            'x-decorator': 'FormItem',
+            'x-component': 'Input',
+          },
+          required: {
+            type: 'string',
+            title: '是否必填',
+            'x-decorator': 'FormItem',
+            'x-component': 'Switch',
+          },
+        },
+      },
+    },
   }
 ])

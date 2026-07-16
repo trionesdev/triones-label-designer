@@ -15,6 +15,7 @@ import {
   Barcode, Image, Line
 } from "@trionesdev/label-designer-react";
 import {useEffect, useState} from "react";
+import {AntdSettingsPanel} from "./AntdSettingsPanel.tsx";
 
 
 function App() {
@@ -57,6 +58,7 @@ function App() {
           <WorkbenchPanel components={{Label, Text, Rect, Circle, QrCode, Barcode, Image, Line}}>
             <ViewportWidget/>
           </WorkbenchPanel>
+          <AntdSettingsPanel/>
         </StudioPanel>
       </LabelDesigner>
     </>
