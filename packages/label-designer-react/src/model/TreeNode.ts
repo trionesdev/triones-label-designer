@@ -104,7 +104,7 @@ export class TreeNode {
   }
 
   selectNode() {
-    this.operation!.selectionNode = this;
+    this.operation!.selectNode(this)
   }
 
 

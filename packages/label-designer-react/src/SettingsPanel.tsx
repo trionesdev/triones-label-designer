@@ -1,6 +1,6 @@
 import React, {useMemo} from "react";
 import {FC} from "react";
-import {useLabelDesigner, useOperation} from "./hooks";
+import {useOperation} from "./hooks";
 import {observer} from "@formily/reactive-react";
 import {createSchemaField, FormProvider} from "@formily/react";
 import styled from "@emotion/styled";
@@ -27,10 +27,14 @@ const SchemaField = createSchemaField({
 });
 
 export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps}) => {
-  const designer = useLabelDesigner()
-  const {selectionNode} = useOperation()!
+  const operation = useOperation()
+  const selectionNode = operation?.selectionNode
 
   const form = useMemo(() => {
+    if (!selectionNode) {
+      return createForm()
+    }
+
     const form = createForm({
       initialValues: selectionNode?.designerProps?.defaultProps,
       // values: selectionNode?.schema,
@@ -60,7 +64,7 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
       return React.createElement(FormProvider, {form}, children);
     }
   };
-console.log('selectionNode', selectionNode)
+
   return <Panel className={className}>
     <div className={`properties-body`}>
       {formRender(

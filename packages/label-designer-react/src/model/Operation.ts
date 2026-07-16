@@ -32,8 +32,12 @@ export class Operation {
   makeObservable() {
     define(this, {
       tree: observable.ref,
-      selectionNode: observable,
+      selectionNode: observable.ref,
     })
+  }
+
+  selectNode(node: TreeNode) {
+    this.selectionNode = node
   }
 
   clearSelectionNode() {
