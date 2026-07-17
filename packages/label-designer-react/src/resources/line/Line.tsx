@@ -98,6 +98,10 @@ Line.Resource = createResource([
         endX: 100,
         endY: 100
       }
-    }
+    },
+    transformer: {
+      type: 'line',
+      propsSchema: {},
+    },
   }
 ])

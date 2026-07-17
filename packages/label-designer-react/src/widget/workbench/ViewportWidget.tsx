@@ -7,7 +7,7 @@ import {Rule} from "./Rule";
 import {TreeNodeWidget} from "../TreeNodeWidget";
 import {useLabelDesigner, useOperation} from "../../hooks";
 import {useDragDropMonitor, useDroppable} from "@dnd-kit/react";
-import {PlaneTransformer} from "@trionesdev/label-designer-core";
+import {LineTransformer, PlaneTransformer} from "@trionesdev/label-designer-core";
 
 const Widget = styled.div`
   flex: 1;
@@ -85,15 +85,32 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
     if (selectionNode) {
       const selectionComp = componentsLayerRef.current?.findOne(`#${selectionNode.id}`) ?? null
       if (selectionComp) {
-        const tr = new PlaneTransformer({
-          id: selectionNode.id,
-          keepRatio: true,
-          ignoreStroke: true,
-          draggable: true,
-          nodes: [selectionComp!],
-        });
+        let tr = null
+        switch (selectionNode.transformerType) {
+          case 'plane':
+            tr = new PlaneTransformer({
+              id: selectionNode.id,
+              keepRatio: true,
+              ignoreStroke: true,
+              draggable: true,
+              nodes: [selectionComp!],
+            });
+            break;
+          case 'line':
+            tr = new LineTransformer({
+              id: selectionNode.id,
+              ignoreStroke: true,
+              draggable: true,
+              nodes: [selectionComp!],
+            });
+            break;
+          default:
+        }
+
         console.log('tr', tr)
-        transformerLayerRef.current?.add(tr);
+        if (tr) {
+          transformerLayerRef.current?.add(tr);
+        }
       }
     }
 

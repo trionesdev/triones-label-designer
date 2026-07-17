@@ -120,5 +120,9 @@ Barcode.Resource = createResource([
         h: 80
       }
     },
+    transformer: {
+      type: 'plane',
+      propsSchema: {},
+    },
   }
 ])

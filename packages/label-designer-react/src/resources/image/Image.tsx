@@ -73,5 +73,9 @@ Image.Resource = createResource([
     designerProps: {
       propsSchema: {},
     },
+    transformer: {
+      type: 'plane',
+      propsSchema: {},
+    },
   }
 ])

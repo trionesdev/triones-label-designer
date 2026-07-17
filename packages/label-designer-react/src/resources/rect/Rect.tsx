@@ -1,6 +1,6 @@
 import {LdFC} from "../../types";
-import {Group, Rect as KonvaRect, Transformer} from "react-konva";
-import React, {useEffect, useRef, useState} from "react";
+import {Group, Rect as KonvaRect} from "react-konva";
+import React, {useRef, useState} from "react";
 import Konva from "konva";
 import {DesignerCore} from "../../externals";
 import createResource = DesignerCore.createResource;
@@ -21,21 +21,20 @@ export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}
     height: h,
   })
 
+  /** PlaneTransformer ignoreStroke 烘焙 scale 后，同步子 Rect 宽高到 React state */
   const handleTransform = () => {
     // const group = groupRef.current
     // if (!group) return
+    // // scale 未复位时表示未烘焙，保持由 scale 控制视觉尺寸
+    // if (group.scaleX() !== 1 || group.scaleY() !== 1) return
     //
-    // const scaleX = group.scaleX()
-    // const scaleY = group.scaleY()
+    // const child = group.getChildren()[0] as Konva.Rect | undefined
+    // if (!child || typeof child.width !== "function") return
     //
-    // setBox(prev => ({
-    //   width: Math.max(20, prev.width * scaleX),
-    //   height: Math.max(20, prev.height * scaleY),
-    // }))
-    //
-    // group.scaleX(1)
-    // group.scaleY(1)
-
+    // setBox({
+    //   width: child.width(),
+    //   height: child.height(),
+    // })
   }
 
   return (
@@ -45,7 +44,7 @@ export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}
                tree?.selectNode()
              }}
              onDragMove={(e) => {
-               // console.log(e.target.x(), e.target.y())
+               console.log(e.target.x(), e.target.y())
              }}
              onTransform={handleTransform}>
         <KonvaRect stroke={"black"} strokeWidth={2} width={box.width}
@@ -81,11 +80,14 @@ Rect.Resource = createResource([
             title: '下拉框',
             'x-decorator': 'FormItem',
             'x-component': 'Select',
-            'x-component-props': {
-            },
+            'x-component-props': {},
           },
         },
       },
+    },
+    transformer: {
+      type: 'plane',
+      propsSchema: {},
     },
   }
 ])

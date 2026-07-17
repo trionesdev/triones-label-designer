@@ -67,6 +67,10 @@ Circle.Resource = createResource([
       'component-props': {
         d: 100
       }
-    }
+    },
+    transformer: {
+      type: 'plane',
+      propsSchema: {},
+    },
   }
 ])

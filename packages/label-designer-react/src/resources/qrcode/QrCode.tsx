@@ -116,5 +116,9 @@ QrCode.Resource = createResource([
         h: 100
       }
     },
+    transformer: {
+      type: 'plane',
+      propsSchema: {},
+    },
   }
 ])

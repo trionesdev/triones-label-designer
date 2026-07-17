@@ -22,9 +22,9 @@ export type PlaneTransformerConfig = Konva.ContainerConfig & {
   rotateEnabled?: boolean;
   anchorsEnabled?: boolean;
   /**
-   * 为 true 时：
-   * 1. 包围盒计算忽略描边（skipStroke）
-   * 2. 对目标节点及其子 Shape 关闭 strokeScaleEnabled，缩放时线宽不变
+   * 为 true 时：拉伸后将 scale 烘焙进节点宽高并复位 scale，
+   * 使描边宽度不随拉伸放大/缩小（且与 Transformer 边框贴合，无空隙）。
+   * 不使用 strokeScaleEnabled。
    */
   ignoreStroke?: boolean;
   /**
@@ -57,6 +57,17 @@ const ALL_ANCHORS: PlaneAnchorName[] = [
   "bottom-right",
 ];
 
+const ANCHOR_CURSORS: Record<PlaneAnchorName, string> = {
+  "top-left": "nwse-resize",
+  "top-center": "ns-resize",
+  "top-right": "nesw-resize",
+  "middle-left": "ew-resize",
+  "middle-right": "ew-resize",
+  "bottom-left": "nesw-resize",
+  "bottom-center": "ns-resize",
+  "bottom-right": "nwse-resize",
+};
+
 const MIN_SIZE = 5;
 const EVENT_NS = "transformer";
 const DRAG_NS = "transformerDrag";
@@ -64,7 +75,7 @@ const SELF_DRAG_NS = "transformerSelfDrag";
 
 const getNodesClientRect = (
   nodes: Konva.Node[],
-  ignoreStroke = false,
+  skipStroke = false,
 ): PlaneTransformerBox | null => {
   if (!nodes.length) return null;
 
@@ -76,7 +87,7 @@ const getNodesClientRect = (
   nodes.forEach((node) => {
     const rect = node.getClientRect({
       skipShadow: true,
-      skipStroke: ignoreStroke,
+      skipStroke,
     });
     minX = Math.min(minX, rect.x);
     minY = Math.min(minY, rect.y);
@@ -94,26 +105,42 @@ const getNodesClientRect = (
   };
 };
 
-const collectStrokeShapes = (node: Konva.Node): Konva.Shape[] => {
-  const shapes: Konva.Shape[] = [];
-  const visit = (n: Konva.Node) => {
-    if (typeof (n as Konva.Shape).strokeScaleEnabled === "function") {
-      shapes.push(n as Konva.Shape);
-    }
-    if (n.hasChildren?.()) {
-      (n as Konva.Container).getChildren().forEach(visit);
-    }
-  };
-  visit(node);
-  return shapes;
-};
+/**
+ * 将节点上的 scale 烘焙进几何尺寸并复位 scaleX/scaleY = 1，
+ * 从而描边宽度保持逻辑值不变（视觉上也不随 scale 放大）。
+ */
+const bakeNodeScale = (node: Konva.Node) => {
+  const scaleX = node.scaleX();
+  const scaleY = node.scaleY();
+  if (scaleX === 1 && scaleY === 1) return;
 
-const applyStrokeScaleEnabled = (nodes: Konva.Node[], enabled: boolean) => {
-  nodes.forEach((node) => {
-    collectStrokeShapes(node).forEach((shape) => {
-      shape.strokeScaleEnabled(enabled);
+  if (node.hasChildren?.()) {
+    (node as Konva.Container).getChildren().forEach((child) => {
+      child.x(child.x() * scaleX);
+      child.y(child.y() * scaleY);
+      child.scaleX(child.scaleX() * scaleX);
+      child.scaleY(child.scaleY() * scaleY);
+      bakeNodeScale(child);
     });
-  });
+  } else {
+    const className = node.getClassName();
+    if (className === "Circle") {
+      const circle = node as Konva.Circle;
+      const avg = (Math.abs(scaleX) + Math.abs(scaleY)) / 2;
+      circle.radius(Math.max(MIN_SIZE / 2, circle.radius() * avg));
+    } else if (className === "Ellipse") {
+      const ellipse = node as Konva.Ellipse;
+      ellipse.radiusX(Math.max(MIN_SIZE / 2, ellipse.radiusX() * Math.abs(scaleX)));
+      ellipse.radiusY(Math.max(MIN_SIZE / 2, ellipse.radiusY() * Math.abs(scaleY)));
+    } else if (typeof (node as Konva.Rect).width === "function") {
+      const shape = node as Konva.Rect;
+      shape.width(Math.max(MIN_SIZE, shape.width() * scaleX));
+      shape.height(Math.max(MIN_SIZE, shape.height() * scaleY));
+    }
+  }
+
+  node.scaleX(1);
+  node.scaleY(1);
 };
 
 const getAnchorPosition = (box: PlaneTransformerBox, name: PlaneAnchorName) => {
@@ -230,6 +257,7 @@ const resizeBoxByAnchor = (
 /**
  * 将节点可视包围盒从 oldBox 调整到 newBox。
  * 与 Konva.Transformer 一致：通过 scaleX/scaleY + 位置偏移实现，并触发 transform 事件。
+ * ignoreStroke 时：按内容区缩放后烘焙 scale，使描边不随拉伸放大且与边框贴合。
  */
 const applyBoxToNodes = (
   nodes: Konva.Node[],
@@ -241,11 +269,13 @@ const applyBoxToNodes = (
 
   const scaleX = newBox.width / oldBox.width;
   const scaleY = newBox.height / oldBox.height;
+  // ignoreStroke：按内容区（不含描边）计量，烘焙后描边仍为固定宽度
+  const skipStroke = ignoreStroke;
 
   nodes.forEach((node) => {
     const clientRect = node.getClientRect({
       skipShadow: true,
-      skipStroke: ignoreStroke,
+      skipStroke,
     });
     const parent = node.getParent();
     if (!parent) return;
@@ -254,17 +284,30 @@ const applyBoxToNodes = (
     const localTopLeft = inverse.point({x: newBox.x, y: newBox.y});
     const originTopLeft = inverse.point({x: clientRect.x, y: clientRect.y});
 
-    if (ignoreStroke) {
-      applyStrokeScaleEnabled([node], false);
-    }
-
     node.scaleX(node.scaleX() * scaleX);
     node.scaleY(node.scaleY() * scaleY);
     node.x(node.x() + (localTopLeft.x - originTopLeft.x));
     node.y(node.y() + (localTopLeft.y - originTopLeft.y));
+
+    if (ignoreStroke) {
+      bakeNodeScale(node);
+    }
+
     node.fire("transform");
   });
 };
+
+/** 将「含描边」的目标盒转为内容区目标盒，供 ignoreStroke 缩放使用 */
+const toContentBox = (
+  visualBox: PlaneTransformerBox,
+  strokeW: number,
+  strokeH: number,
+): PlaneTransformerBox => ({
+  x: visualBox.x + strokeW / 2,
+  y: visualBox.y + strokeH / 2,
+  width: Math.max(MIN_SIZE, visualBox.width - strokeW),
+  height: Math.max(MIN_SIZE, visualBox.height - strokeH),
+});
 
 /**
  * 可实例化的 Transformer，API 对齐 Konva.Transformer：
@@ -379,17 +422,13 @@ export class PlaneTransformer extends Konva.Group {
     this._detachNodeListeners();
     this._attachedNodes = nodes;
 
-    if (this._ignoreStroke && nodes.length) {
-      applyStrokeScaleEnabled(nodes, false);
-    }
-
     this._attachNodeListeners();
     this.forceUpdate();
     return this;
   }
 
   forceUpdate() {
-    this._box = getNodesClientRect(this._attachedNodes, this._ignoreStroke);
+    this._box = getNodesClientRect(this._attachedNodes, false);
     this._updateUI();
     this.getLayer()?.batchDraw();
   }
@@ -401,11 +440,6 @@ export class PlaneTransformer extends Konva.Group {
       return this._ignoreStroke;
     }
     this._ignoreStroke = value;
-    if (value && this._attachedNodes.length) {
-      applyStrokeScaleEnabled(this._attachedNodes, false);
-    } else if (!value && this._attachedNodes.length) {
-      applyStrokeScaleEnabled(this._attachedNodes, true);
-    }
     this.forceUpdate();
     return this;
   }
@@ -461,6 +495,14 @@ export class PlaneTransformer extends Konva.Group {
       fill: "transparent",
       listening: this.draggable(),
     });
+    this._back.on("mouseenter", () => {
+      if (!this.draggable() || this._transforming) return;
+      this._setCursor("move");
+    });
+    this._back.on("mouseleave", () => {
+      if (this._transforming || this._selfDragStart) return;
+      this._setCursor("default");
+    });
     this.add(this._back);
 
     this._border = new Konva.Rect({
@@ -474,11 +516,17 @@ export class PlaneTransformer extends Konva.Group {
     this._rebuildAnchors();
   }
 
+  private _setCursor(cursor: string) {
+    const container = this.getStage()?.container();
+    if (container) container.style.cursor = cursor;
+  }
+
   private _rebuildAnchors() {
     this._anchors.forEach((anchor) => anchor.destroy());
     this._anchors.clear();
 
     this._enabledAnchors.forEach((name) => {
+      const cursor = ANCHOR_CURSORS[name];
       const anchor = new Konva.Rect({
         name,
         width: this._anchorSize,
@@ -489,6 +537,14 @@ export class PlaneTransformer extends Konva.Group {
         hitStrokeWidth: 12,
       });
 
+      anchor.on("mouseenter", () => {
+        if (this._transforming) return;
+        this._setCursor(cursor);
+      });
+      anchor.on("mouseleave", () => {
+        if (this._transforming) return;
+        this._setCursor("default");
+      });
       anchor.on("mousedown", (evt) => this._handleAnchorMouseDown(name, evt));
 
       this._anchors.set(name, anchor);
@@ -562,6 +618,7 @@ export class PlaneTransformer extends Konva.Group {
           node.getAbsolutePosition(),
         ),
       };
+      this._setCursor("move");
       this._attachedNodes.forEach((node) => node.fire("dragstart"));
     });
 
@@ -588,6 +645,7 @@ export class PlaneTransformer extends Konva.Group {
 
       this.position(start.groupPosition);
       this._attachedNodes.forEach((node) => node.fire("dragend"));
+      this._setCursor("default");
       this.forceUpdate();
     });
 
@@ -628,6 +686,8 @@ export class PlaneTransformer extends Konva.Group {
       startBox: {...this._box},
     };
 
+    this._setCursor(ANCHOR_CURSORS[anchor]);
+
     const stage = e.target.getStage();
     if (!stage) return;
 
@@ -649,19 +709,29 @@ export class PlaneTransformer extends Konva.Group {
         nextBox = this._boundBoxFunc(transforming.startBox, nextBox);
       }
 
-      const currentBox = getNodesClientRect(
-        this._attachedNodes,
-        this._ignoreStroke,
-      );
-      if (!currentBox) return;
+      const visualBox = getNodesClientRect(this._attachedNodes, false);
+      if (!visualBox) return;
+
+      let oldBox = visualBox;
+      let targetBox = nextBox;
+
+      if (this._ignoreStroke) {
+        const contentBox = getNodesClientRect(this._attachedNodes, true);
+        if (!contentBox) return;
+        const strokeW = visualBox.width - contentBox.width;
+        const strokeH = visualBox.height - contentBox.height;
+        oldBox = contentBox;
+        targetBox = toContentBox(nextBox, strokeW, strokeH);
+      }
 
       applyBoxToNodes(
         this._attachedNodes,
-        currentBox,
-        nextBox,
+        oldBox,
+        targetBox,
         this._ignoreStroke,
       );
-      this._box = nextBox;
+      // 以实际可视包围盒更新，保证边框贴合描边（无空隙）
+      this._box = getNodesClientRect(this._attachedNodes, false) ?? nextBox;
       this._updateUI();
       this.getLayer()?.batchDraw();
     };
@@ -672,6 +742,7 @@ export class PlaneTransformer extends Konva.Group {
         node.fire("transformend");
       });
       this._transforming = null;
+      this._setCursor("default");
       this.forceUpdate();
     };
 

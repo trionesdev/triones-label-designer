@@ -112,6 +112,14 @@ export class TreeNode {
     return this.operation?.engine?.getDesignerResourceByNode(this)?.designerProps?.defaultProps
   }
 
+  get transformerType() {
+    return this.operation?.engine?.getDesignerResourceByNode(this)?.transformer?.type
+  }
+
+  get transformerSchema() {
+    return this.operation?.engine?.getDesignerResourceByNode(this)?.transformer?.propsSchema
+  }
+
   selectNode() {
     this.operation!.selectNode(this)
   }

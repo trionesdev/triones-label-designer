@@ -130,6 +130,10 @@ Text.Resource = createResource([
         h: 40,
         text: '文本内容'
       }
-    }
+    },
+    transformer: {
+      type: 'plane',
+      propsSchema: {},
+    },
   }
 ])
