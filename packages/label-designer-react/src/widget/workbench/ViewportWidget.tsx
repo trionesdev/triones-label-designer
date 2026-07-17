@@ -5,7 +5,7 @@ import Konva from "konva";
 import {observer} from "@formily/reactive-react";
 import {Rule} from "./Rule";
 import {TreeNodeWidget} from "../TreeNodeWidget";
-import {useLabelDesigner, useOperation} from "../hooks";
+import {useLabelDesigner, useOperation} from "../../hooks";
 import {useDragDropMonitor, useDroppable} from "@dnd-kit/react";
 import {RectTransformer} from "@trionesdev/label-designer-core";
 

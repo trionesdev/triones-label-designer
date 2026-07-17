@@ -1,8 +1,8 @@
 import React, {FC, PropsWithChildren} from "react"
 import styled from "@emotion/styled"
 import {DragDropProvider, DragOverlay} from "@dnd-kit/react";
-import {DesignerComponent} from "./types";
-import {SourceWidget} from "./SourceWidget";
+import {DesignerComponent} from "../types";
+import {SourceWidget} from "./resource";
 import {Feedback} from "@dnd-kit/dom";
 
 const Panel = styled.div`

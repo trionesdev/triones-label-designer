@@ -2,10 +2,10 @@ import React, {FC, useState} from "react";
 import styled from "@emotion/styled";
 import {ChevronDown, ChevronUp} from "lucide-react";
 import classNames from "classnames";
-import {DesignerComponent} from "./types";
+import {DesignerComponent} from "../../types";
 import {SourceWidget} from "./SourceWidget";
 import {concat, reduce} from "lodash-es";
-import {useLabelDesigner} from "./hooks";
+import {useLabelDesigner} from "../../hooks";
 
 
 

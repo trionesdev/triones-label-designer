@@ -1,6 +1,7 @@
 import {ILdSchema} from "../LdSchema";
 import {define, observable} from "@formily/reactive";
 import {Operation} from "./Operation";
+import {ISchema} from "@formily/react";
 
 const createId = () => globalThis.crypto.randomUUID()
 
@@ -99,8 +100,12 @@ export class TreeNode {
     return child;
   }
 
-  get designerProps() {
+  get designerProps():ISchema {
     return this.operation?.engine?.getDesignerResourceByNode(this)?.designerProps?.propsSchema || {}
+  }
+
+  get defaultProps(){
+    return this.operation?.engine?.getDesignerResourceByNode(this)?.designerProps?.defaultProps
   }
 
   selectNode() {

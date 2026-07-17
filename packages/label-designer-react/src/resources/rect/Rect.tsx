@@ -72,16 +72,16 @@ Rect.Resource = createResource([
         properties: {
           input: {
             type: 'string',
+            title: '输入框',
+            'x-decorator': 'FormItem',
             'x-component': 'Input',
           },
           select: {
             type: 'string',
+            title: '下拉框',
+            'x-decorator': 'FormItem',
             'x-component': 'Select',
             'x-component-props': {
-              style: {
-                width: 200,
-                marginTop: 20,
-              },
             },
           },
         },

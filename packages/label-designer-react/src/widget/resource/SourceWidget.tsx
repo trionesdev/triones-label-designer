@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import React, {FC} from "react";
-import {DesignerComponent} from "./types";
-import {useLabelDesigner} from "./hooks";
+import {DesignerComponent} from "../../types";
+import {useLabelDesigner} from "../../hooks";
 import {useDraggable} from "@dnd-kit/react";
 
 type SourceWidgetProps = {

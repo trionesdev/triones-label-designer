@@ -1,6 +1,7 @@
 import React from "react";
 import {ILdSchema} from "./LdSchema";
 import {TreeNode} from "./model/TreeNode";
+import {ISchema} from "@formily/react";
 
 export interface IResource {
   name: string;
@@ -8,7 +9,7 @@ export interface IResource {
   icon?: string;
   schema?: ILdSchema,
   designerProps?: {
-    propsSchema?: any
+    propsSchema?: ISchema
     defaultProps?: any
   },
   node?: TreeNode

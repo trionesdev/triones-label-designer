@@ -1,9 +1,9 @@
 import React, {FC, PropsWithChildren} from "react"
 import styled from "@emotion/styled";
-import {LdFC} from "../types";
-import {WorkbenchContext} from "../context/WorkbenchContext";
+import {LdFC} from "../../types";
+import {WorkbenchContext} from "../../context/WorkbenchContext";
 import {observer} from "@formily/reactive-react";
-import {useLabelDesigner} from "../hooks";
+import {useLabelDesigner} from "../../hooks";
 
 type WorkbenchPanelProps = {
   components: Record<string, LdFC<any>>
