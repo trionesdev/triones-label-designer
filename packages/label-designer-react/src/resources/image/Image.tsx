@@ -43,7 +43,7 @@ export const Image: LdFC<ImageProps> = ({
 
   return (
     <>
-      <Group ref={groupRef} draggable x={x} y={y} onClick={(e) => {
+      <Group id={tree?.id} ref={groupRef} draggable x={x} y={y} onClick={(e) => {
         tree?.selectNode()
       }} onTransform={handleTransform}>
         {image && (

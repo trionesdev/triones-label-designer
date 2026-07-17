@@ -1,6 +1,6 @@
 import Konva from "konva";
 
-export type RectAnchorName =
+export type PlaneAnchorName =
   | "top-left"
   | "top-center"
   | "top-right"
@@ -10,14 +10,14 @@ export type RectAnchorName =
   | "bottom-center"
   | "bottom-right";
 
-export type RectTransformerBox = {
+export type PlaneTransformerBox = {
   x: number;
   y: number;
   width: number;
   height: number;
 };
 
-export type RectTransformerConfig = Konva.ContainerConfig & {
+export type PlaneTransformerConfig = Konva.ContainerConfig & {
   nodes?: Konva.Node[];
   rotateEnabled?: boolean;
   anchorsEnabled?: boolean;
@@ -32,7 +32,7 @@ export type RectTransformerConfig = Konva.ContainerConfig & {
    * 与 Konva.Node#visible 不同，forceUpdate 会尊重此开关。
    */
   displayEnabled?: boolean;
-  enabledAnchors?: RectAnchorName[];
+  enabledAnchors?: PlaneAnchorName[];
   borderEnabled?: boolean;
   borderStroke?: string;
   borderStrokeWidth?: number;
@@ -43,10 +43,10 @@ export type RectTransformerConfig = Konva.ContainerConfig & {
   anchorFill?: string;
   padding?: number;
   keepRatio?: boolean;
-  boundBoxFunc?: (oldBox: RectTransformerBox, newBox: RectTransformerBox) => RectTransformerBox;
+  boundBoxFunc?: (oldBox: PlaneTransformerBox, newBox: PlaneTransformerBox) => PlaneTransformerBox;
 };
 
-const ALL_ANCHORS: RectAnchorName[] = [
+const ALL_ANCHORS: PlaneAnchorName[] = [
   "top-left",
   "top-center",
   "top-right",
@@ -57,17 +57,6 @@ const ALL_ANCHORS: RectAnchorName[] = [
   "bottom-right",
 ];
 
-const ANCHOR_CURSORS: Record<RectAnchorName, string> = {
-  "top-left": "nwse-resize",
-  "top-center": "ns-resize",
-  "top-right": "nesw-resize",
-  "middle-left": "ew-resize",
-  "middle-right": "ew-resize",
-  "bottom-left": "nesw-resize",
-  "bottom-center": "ns-resize",
-  "bottom-right": "nwse-resize",
-};
-
 const MIN_SIZE = 5;
 const EVENT_NS = "transformer";
 const DRAG_NS = "transformerDrag";
@@ -76,7 +65,7 @@ const SELF_DRAG_NS = "transformerSelfDrag";
 const getNodesClientRect = (
   nodes: Konva.Node[],
   ignoreStroke = false,
-): RectTransformerBox | null => {
+): PlaneTransformerBox | null => {
   if (!nodes.length) return null;
 
   let minX = Infinity;
@@ -127,7 +116,7 @@ const applyStrokeScaleEnabled = (nodes: Konva.Node[], enabled: boolean) => {
   });
 };
 
-const getAnchorPosition = (box: RectTransformerBox, name: RectAnchorName) => {
+const getAnchorPosition = (box: PlaneTransformerBox, name: PlaneAnchorName) => {
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   const right = box.x + box.width;
@@ -154,11 +143,11 @@ const getAnchorPosition = (box: RectTransformerBox, name: RectAnchorName) => {
 };
 
 const resizeBoxByAnchor = (
-  startBox: RectTransformerBox,
-  anchor: RectAnchorName,
+  startBox: PlaneTransformerBox,
+  anchor: PlaneAnchorName,
   pointer: {x: number; y: number},
   keepRatio: boolean,
-): RectTransformerBox => {
+): PlaneTransformerBox => {
   const right = startBox.x + startBox.width;
   const bottom = startBox.y + startBox.height;
   let x = startBox.x;
@@ -244,8 +233,8 @@ const resizeBoxByAnchor = (
  */
 const applyBoxToNodes = (
   nodes: Konva.Node[],
-  oldBox: RectTransformerBox,
-  newBox: RectTransformerBox,
+  oldBox: PlaneTransformerBox,
+  newBox: PlaneTransformerBox,
   ignoreStroke = false,
 ) => {
   if (!nodes.length || oldBox.width === 0 || oldBox.height === 0) return;
@@ -288,15 +277,15 @@ const applyBoxToNodes = (
  * draggable 为 true 时，包围盒内部区域可拖拽，拖拽会同步移动附着节点
  * （并在节点上触发 dragmove / dragend）。注意此时包围盒会拦截其下节点的点击事件。
  */
-export class RectTransformer extends Konva.Group {
+export class PlaneTransformer extends Konva.Group {
   private _attachedNodes: Konva.Node[] = [];
-  private _box: RectTransformerBox | null = null;
+  private _box: PlaneTransformerBox | null = null;
   private _back: Konva.Rect | null = null;
   private _border: Konva.Rect | null = null;
-  private _anchors: Map<RectAnchorName, Konva.Rect> = new Map();
+  private _anchors: Map<PlaneAnchorName, Konva.Rect> = new Map();
   private _transforming: {
-    anchor: RectAnchorName;
-    startBox: RectTransformerBox;
+    anchor: PlaneAnchorName;
+    startBox: PlaneTransformerBox;
   } | null = null;
   private _selfDragStart: {
     groupPosition: {x: number; y: number};
@@ -308,7 +297,7 @@ export class RectTransformer extends Konva.Group {
   private _anchorsEnabled = true;
   private _displayEnabled = true;
   private _ignoreStroke = false;
-  private _enabledAnchors: RectAnchorName[] = ALL_ANCHORS;
+  private _enabledAnchors: PlaneAnchorName[] = ALL_ANCHORS;
   private _borderEnabled = true;
   private _borderStroke = "#0096ff";
   private _borderStrokeWidth = 1;
@@ -320,11 +309,11 @@ export class RectTransformer extends Konva.Group {
   private _padding = 0;
   private _keepRatio = false;
   private _boundBoxFunc?: (
-    oldBox: RectTransformerBox,
-    newBox: RectTransformerBox,
-  ) => RectTransformerBox;
+    oldBox: PlaneTransformerBox,
+    newBox: PlaneTransformerBox,
+  ) => PlaneTransformerBox;
 
-  constructor(config: RectTransformerConfig = {}) {
+  constructor(config: PlaneTransformerConfig = {}) {
     const {
       nodes,
       rotateEnabled = false,
@@ -443,9 +432,9 @@ export class RectTransformer extends Konva.Group {
     return this;
   }
 
-  enabledAnchors(): RectAnchorName[];
-  enabledAnchors(anchors: RectAnchorName[]): this;
-  enabledAnchors(anchors?: RectAnchorName[]): RectAnchorName[] | this {
+  enabledAnchors(): PlaneAnchorName[];
+  enabledAnchors(anchors: PlaneAnchorName[]): this;
+  enabledAnchors(anchors?: PlaneAnchorName[]): PlaneAnchorName[] | this {
     if (anchors === undefined) {
       return this._enabledAnchors;
     }
@@ -471,16 +460,6 @@ export class RectTransformer extends Konva.Group {
       name: "back",
       fill: "transparent",
       listening: this.draggable(),
-    });
-    this._back.on("mouseenter", (evt) => {
-      if (!this.draggable()) return;
-      const container = evt.target.getStage()?.container();
-      if (container) container.style.cursor = "move";
-    });
-    this._back.on("mouseleave", (evt) => {
-      if (this._transforming || this._selfDragStart) return;
-      const container = evt.target.getStage()?.container();
-      if (container) container.style.cursor = "default";
     });
     this.add(this._back);
 
@@ -510,17 +489,6 @@ export class RectTransformer extends Konva.Group {
         hitStrokeWidth: 12,
       });
 
-      anchor.on("mouseenter", (evt) => {
-        const container = evt.target.getStage()?.container();
-        if (container) container.style.cursor = ANCHOR_CURSORS[name];
-      });
-
-      anchor.on("mouseleave", (evt) => {
-        if (this._transforming) return;
-        const container = evt.target.getStage()?.container();
-        if (container) container.style.cursor = "default";
-      });
-
       anchor.on("mousedown", (evt) => this._handleAnchorMouseDown(name, evt));
 
       this._anchors.set(name, anchor);
@@ -528,7 +496,7 @@ export class RectTransformer extends Konva.Group {
     });
   }
 
-  private _paddedBox(): RectTransformerBox | null {
+  private _paddedBox(): PlaneTransformerBox | null {
     if (!this._box) return null;
     return {
       x: this._box.x - this._padding,
@@ -649,7 +617,7 @@ export class RectTransformer extends Konva.Group {
   }
 
   private _handleAnchorMouseDown(
-    anchor: RectAnchorName,
+    anchor: PlaneAnchorName,
     e: Konva.KonvaEventObject<MouseEvent>,
   ) {
     e.cancelBubble = true;
@@ -705,9 +673,6 @@ export class RectTransformer extends Konva.Group {
       });
       this._transforming = null;
       this.forceUpdate();
-
-      const container = stage.container();
-      if (container) container.style.cursor = "default";
     };
 
     stage.on(`mousemove.${DRAG_NS}`, onMove);
@@ -715,4 +680,4 @@ export class RectTransformer extends Konva.Group {
   }
 }
 
-export default RectTransformer;
+export default PlaneTransformer;

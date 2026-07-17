@@ -1,5 +1,5 @@
-export {RectTransformer} from './RectTransformer'
-export type {RectTransformerBox,RectAnchorName,RectTransformerConfig} from './RectTransformer'
+export {PlaneTransformer} from './PlaneTransformer'
+export type {PlaneTransformerBox,PlaneAnchorName,PlaneTransformerConfig} from './PlaneTransformer'
 export {LineTransformer} from './LineTransformer'
 export type {LineOrientation,LineEndpoints,LineTransformerConfig} from './LineTransformer'
 

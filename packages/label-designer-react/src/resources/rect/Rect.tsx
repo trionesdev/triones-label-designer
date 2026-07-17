@@ -45,7 +45,7 @@ export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}
                tree?.selectNode()
              }}
              onDragMove={(e) => {
-               console.log(e.target.x(), e.target.y())
+               // console.log(e.target.x(), e.target.y())
              }}
              onTransform={handleTransform}>
         <KonvaRect stroke={"black"} strokeWidth={2} width={box.width}

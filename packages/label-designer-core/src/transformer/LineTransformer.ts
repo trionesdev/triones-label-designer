@@ -303,12 +303,6 @@ export class LineTransformer extends Konva.Group {
     return this;
   }
 
-  private _cursor(): string {
-    if (this._orientation === "horizontal") return "ew-resize";
-    if (this._orientation === "vertical") return "ns-resize";
-    return "move";
-  }
-
   private _buildUI() {
     this._border = new Konva.Line({
       stroke: this._borderStroke,
@@ -333,17 +327,6 @@ export class LineTransformer extends Konva.Group {
         stroke: this._anchorStroke,
         strokeWidth: this._anchorStrokeWidth,
         hitStrokeWidth: 12,
-      });
-
-      anchor.on("mouseenter", (evt) => {
-        const container = evt.target.getStage()?.container();
-        if (container) container.style.cursor = this._cursor();
-      });
-
-      anchor.on("mouseleave", (evt) => {
-        if (this._transforming) return;
-        const container = evt.target.getStage()?.container();
-        if (container) container.style.cursor = "default";
       });
 
       anchor.on("mousedown", (evt) => this._handleAnchorMouseDown(name, evt));
@@ -454,9 +437,6 @@ export class LineTransformer extends Konva.Group {
       });
       this._transforming = null;
       this.forceUpdate();
-
-      const container = stage.container();
-      if (container) container.style.cursor = "default";
     };
 
     stage.on(`mousemove.${DRAG_NS}`, onMove);

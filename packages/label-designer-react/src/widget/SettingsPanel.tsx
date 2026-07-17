@@ -75,8 +75,8 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
   const settingsNode = selectionNode || tree
 
   const form = useMemo(() => {
-    console.log('selectionNode', selectionNode)
-    console.log('selectionNode', selectionNode?.designerProps)
+    console.log('settings selectionNode', selectionNode)
+    console.log('settings selectionNode', selectionNode?.designerProps)
     if (!selectionNode) {
       return createForm()
     }

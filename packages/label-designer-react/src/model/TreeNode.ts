@@ -2,8 +2,9 @@ import {ILdSchema} from "../LdSchema";
 import {define, observable} from "@formily/reactive";
 import {Operation} from "./Operation";
 import {ISchema} from "@formily/react";
+import {v4 as uuidv4} from "uuid"
+import {cloneDeep} from "lodash-es";
 
-const createId = () => globalThis.crypto.randomUUID()
 
 export interface ITreeNode {
   isSourceNode?: boolean
@@ -33,7 +34,7 @@ export class TreeNode {
       return node;
     }
     this.isSourceNode = node.isSourceNode;
-    this.id = node.id || createId()
+    this.id = node.id || uuidv4()
     this.componentName = node.componentName
     this.x = node.x || 0;
     this.y = node.y || 0;
@@ -87,24 +88,27 @@ export class TreeNode {
     }
   }
 
-  addChild(child: TreeNode) {
+  addChild(child: TreeNode, config?: { x: number, y: number, operation?: Operation }) {
+    const childNode = cloneDeep(child)
     this.children = this.children || [];
-    if (child.isSourceNode) {
-      child.id = createId();
-      child.isSourceNode = false;
+    if (childNode.isSourceNode) {
+      childNode.id = uuidv4();
+      childNode.isSourceNode = false;
     }
-    child.parent = this;
-    child.root = this.root;
-    child.operation = this.operation;
-    this.children.push(child);
-    return child;
+    childNode.x = config?.x || this.x;
+    childNode.y = config?.y || this.y;
+    childNode.operation = config?.operation || this.operation;
+    childNode.parent = this;
+    childNode.root = this.root;
+    this.children.push(childNode);
+    return childNode;
   }
 
-  get designerProps():ISchema {
+  get designerProps(): ISchema {
     return this.operation?.engine?.getDesignerResourceByNode(this)?.designerProps?.propsSchema || {}
   }
 
-  get defaultProps(){
+  get defaultProps() {
     return this.operation?.engine?.getDesignerResourceByNode(this)?.designerProps?.defaultProps
   }
 

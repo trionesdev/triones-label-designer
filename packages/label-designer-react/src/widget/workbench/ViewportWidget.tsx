@@ -7,8 +7,7 @@ import {Rule} from "./Rule";
 import {TreeNodeWidget} from "../TreeNodeWidget";
 import {useLabelDesigner, useOperation} from "../../hooks";
 import {useDragDropMonitor, useDroppable} from "@dnd-kit/react";
-import {RectTransformer} from "@trionesdev/label-designer-core";
-
+import {PlaneTransformer} from "@trionesdev/label-designer-core";
 
 const Widget = styled.div`
   flex: 1;
@@ -68,62 +67,37 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
       console.log('source', event)
       console.log('source', event.operation.source?.data?.source?.node)
       const node = event.operation.source?.data?.source?.node
-      node.x = x + offset.x
-      node.y = y + offset.y
-      node.operation = operation
-      tree.addChild(node)
+      tree.addChild(node, {x: x + offset.x, y: y + offset.y, operation})
       console.log("tree", tree)
     },
   })
 
-  // const rectTransformerRef = useRef<RectTransformerHandle>(null)
-  // const lineTransformerRef = useRef<LineTransformerHandle>(null)
 
   const treeNodeIds = useMemo(
     () => new Set(engine?.treeNodes.keys() ?? []),
     [engine?.treeNodes, tree.children],
   )
 
-  const activeNodeMeta = useMemo(() => {
-    if (selectionNode) {
-      return selectionNode
-    }
-    if (hoveredNodeId) {
-      return engine?.treeNodes.get(hoveredNodeId)
-    }
-    return undefined
-  }, [selectionNode, hoveredNodeId, engine?.treeNodes])
-
-  const isLine = activeNodeMeta?.componentName === 'Line'
-
-  const selectComp = useMemo(() => {
-    console.log('selectComp', selectionNode)
-    if (selectionNode) {
-      return componentsLayerRef.current?.findOne(`#${selectionNode.id}`) ?? null
-    }
-    return null
-  }, [selectionNode])
-
-  const hoverComp = useMemo(() => {
-    if (!hoveredNodeId || hoveredNodeId === selectionNode?.id) return null
-    return componentsLayerRef.current?.findOne(`#${hoveredNodeId}`) ?? null
-  }, [hoveredNodeId, selectionNode?.id])
-
-  const activeComp = selectComp ?? hoverComp
-  const showAnchors = selectComp != null
 
   useEffect(() => {
-    if (activeComp) {
-      const tr = new RectTransformer({
-        keepRatio: true,
-        ignoreStroke: true,
-        draggable: true,
-        nodes: [activeComp!],
-      });
-      transformerLayerRef.current?.add(tr);
+    console.log('viewport selectionNode', selectionNode)
+    transformerLayerRef.current?.removeChildren()
+    if (selectionNode) {
+      const selectionComp = componentsLayerRef.current?.findOne(`#${selectionNode.id}`) ?? null
+      if (selectionComp) {
+        const tr = new PlaneTransformer({
+          id: selectionNode.id,
+          keepRatio: true,
+          ignoreStroke: true,
+          draggable: true,
+          nodes: [selectionComp!],
+        });
+        console.log('tr', tr)
+        transformerLayerRef.current?.add(tr);
+      }
     }
 
-  }, [activeComp, isLine])
+  }, [selectionNode])
 
   useEffect(() => {
     const el = widgetRef.current
@@ -171,8 +145,8 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
         onMouseMove={handleStageMouseMove}
         onMouseLeave={handleStageMouseLeave}
         onDragMove={(e) => {
-          console.log('layer drag move', e)
-          console.log('layer drag move', e.target.x())
+          // console.log('layer drag move', e)
+          // console.log('layer drag move', e.target.x())
           // setOffset({x: offset.x - e.target.x(), y: offset.y - e.target.y()})
         }}
       >
