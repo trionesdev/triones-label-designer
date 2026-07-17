@@ -18,9 +18,50 @@ type SettingsPanelWidgetProps = {
 };
 
 const Panel = styled.div`
-  flex: 0 0 280px;
-  width: 280px;
+  flex: 0 0 350px;
+  width: 350px;
+  flex-grow: 0;
+  flex-shrink: 0;
   border-left: 1px solid #ebeef5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .settings-header {
+    padding-block: 7px;
+    padding-inline: 14px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #d9d9d9;
+    &-title{
+      font-size: 20px;
+    }
+  }
+
+  .settings-body {
+    flex-grow: 2;
+    flex-shrink: 2;
+    overflow: hidden;
+    height: 100%;
+
+    .form-wrapper {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+
+      .form-content {
+        flex-grow: 1;
+
+        .props-form {
+          padding-inline: 20px;
+          padding-block: 20px;
+        }
+      }
+    }
+  }
 `
 
 const SchemaField = createSchemaField({
@@ -29,7 +70,9 @@ const SchemaField = createSchemaField({
 
 export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps, children}) => {
   const operation = useOperation()
-  const {selectionNode} = operation!
+  const {selectionNode, tree} = operation!
+
+  const settingsNode = selectionNode || tree
 
   const form = useMemo(() => {
     console.log('selectionNode', selectionNode)
@@ -39,7 +82,7 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
     }
 
     const form = createForm({
-      initialValues: selectionNode?.defaultProps,
+      initialValues: settingsNode?.defaultProps,
       // values: selectionNode?.schema,
       effects() {
         onFormValuesChange((form: any) => {
@@ -51,9 +94,9 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
       },
     });
 
-    form.setValues(selectionNode?.schema)
+    form.setValues(settingsNode?.schema)
     return form;
-  }, [selectionNode, selectionNode?.id]);
+  }, [settingsNode, settingsNode?.id]);
 
   /**
    * 如果有Form组件，则使用Form组件包裹，如果没有则使用FormProvider包裹
@@ -72,13 +115,25 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
   };
 
   return <Panel className={className}>
-    <div className={`properties-body`}>
-      {formRender(
-        <SchemaField
-          components={components}
-          schema={selectionNode?.designerProps}
-        />,
-      )}
+    <div className={`settings-header`}>
+      <div className={`settings-header-title`}>
+        属性设置
+      </div>
+    </div>
+    <div className={`settings-body`}>
+      <div className={`form-wrapper`}>
+        <div className={`form-content`}>
+          <div className={`props-form`}>
+            {formRender(
+              <SchemaField
+                components={components}
+                schema={settingsNode?.designerProps}
+              />,
+            )}
+          </div>
+        </div>
+      </div>
+
     </div>
   </Panel>
 })

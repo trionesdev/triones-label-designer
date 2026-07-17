@@ -1,10 +1,11 @@
 import {LdFC} from "../../types";
-import {Group, Image as KonvaImage, Transformer} from "react-konva";
-import React, {useEffect, useRef, useState} from "react";
+import {Group, Image as KonvaImage} from "react-konva";
+import React, {useRef, useState} from "react";
 import Konva from "konva";
 import {DEFAULT_IMAGE_SRC} from "./defaultImageSrc";
 import {useImageSource} from "./useImageSource";
 import {DesignerCore} from "../../externals";
+import {useTree} from "../../hooks";
 import createResource = DesignerCore.createResource;
 
 export const ImageSchema = {
@@ -28,8 +29,8 @@ export const Image: LdFC<ImageProps> = ({
                                           h = 150,
                                           src = DEFAULT_IMAGE_SRC,
                                         }) => {
+  const tree = useTree()
   const groupRef = useRef<Konva.Group>(null)
-  const transformerRef = useRef<Konva.Transformer>(null)
   const [box, setBox] = useState<{ width: number, height: number }>({
     width: w,
     height: h,
@@ -37,32 +38,14 @@ export const Image: LdFC<ImageProps> = ({
   const image = useImageSource(src)
 
   const handleTransform = () => {
-    const group = groupRef.current
-    if (!group) return
 
-    const scaleX = group.scaleX()
-    const scaleY = group.scaleY()
-
-    setBox(prev => ({
-      width: Math.max(20, prev.width * scaleX),
-      height: Math.max(20, prev.height * scaleY),
-    }))
-
-    group.scaleX(1)
-    group.scaleY(1)
-    transformerRef.current?.forceUpdate()
   }
-
-  useEffect(() => {
-    if (transformerRef.current && groupRef.current) {
-      transformerRef.current.nodes([groupRef.current])
-      transformerRef.current.getLayer()?.batchDraw()
-    }
-  }, [box, image])
 
   return (
     <>
-      <Group ref={groupRef} draggable x={x} y={y} onTransform={handleTransform}>
+      <Group ref={groupRef} draggable x={x} y={y} onClick={(e) => {
+        tree?.selectNode()
+      }} onTransform={handleTransform}>
         {image && (
           <KonvaImage
             image={image as Konva.ImageConfig['image']}
@@ -71,10 +54,6 @@ export const Image: LdFC<ImageProps> = ({
           />
         )}
       </Group>
-      <Transformer
-        ref={transformerRef}
-        rotateEnabled={false}
-      />
     </>
   )
 }
@@ -90,6 +69,9 @@ Image.Resource = createResource([
         w: 200,
         h: 150
       }
+    },
+    designerProps: {
+      propsSchema: {},
     },
   }
 ])
