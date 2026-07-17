@@ -19,8 +19,8 @@ export class Operation {
       schema: {
         'component-name': 'Label',
         'component-props': {
-          width: 1000,
-          height: 600
+          w: 1000,
+          h: 600
         }
       },
       children: [],
