@@ -1,4 +1,4 @@
-import React, {FC, PropsWithChildren} from "react";
+import React, {FC, PropsWithChildren, useEffect} from "react";
 import {Group, Rect as KonvaRect} from "react-konva";
 import Konva from "konva";
 import {useTree} from "../../hooks";
@@ -15,15 +15,21 @@ type NodeGroupProps = {
 export const NodeGroup: FC<PropsWithChildren<NodeGroupProps>> = ({x = 0, y = 0, children}) => {
   const node = useTree()
 
-  const syncPosition = (e: Konva.KonvaEventObject<DragEvent>) => {
-    node?.update({x: e.target.x(), y: e.target.y()})
+  const operation = node?.operation
+
+  // 拖拽途中被移除时，不残留辅助线
+  useEffect(() => () => operation?.clearGuides(), [operation])
+
+  const handleDragMove = (e: Konva.KonvaEventObject<DragEvent>) => {
+    if (!node || !operation) return
+    operation.dragNodeTo(node, e.target.position(), !e.evt?.altKey)
+    // 吸附 / 取整后的值可能与上次渲染相同，此时 React 不会更新，需手动对齐
+    e.target.position({x: node.x, y: node.y})
   }
 
-  const handleDragEnd = (e: Konva.KonvaEventObject<DragEvent>) => {
-    syncPosition(e)
-    // 取整后的值可能与上次渲染相同，此时 React 不会更新，需手动对齐
-    if (node) e.target.position({x: node.x, y: node.y})
-    node?.operation?.commit()
+  const handleDragEnd = () => {
+    operation?.clearGuides()
+    operation?.commit()
   }
 
   const select = () => node?.selectNode()
@@ -36,7 +42,7 @@ export const NodeGroup: FC<PropsWithChildren<NodeGroupProps>> = ({x = 0, y = 0, 
       draggable={!!node}
       onMouseDown={select}
       onTouchStart={select}
-      onDragMove={syncPosition}
+      onDragMove={handleDragMove}
       onDragEnd={handleDragEnd}
     >
       {children}

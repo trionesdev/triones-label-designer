@@ -3,6 +3,7 @@ import {batch, define, observable} from "@formily/reactive";
 import {debounce, isEqual} from "lodash-es";
 import {ITreeNode, TreeNode} from "./TreeNode";
 import {ILdSchema} from "../LdSchema";
+import {Guide, snapBox} from "../util/snap-utils";
 import {transformSchemaToTreeNode, transformTreeNodeToSchema} from "../util/convert-utils";
 
 export interface IOperation {
@@ -13,6 +14,8 @@ export type AlignType = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom
 export type LayerMove = 'up' | 'down' | 'top' | 'bottom'
 
 const MAX_HISTORY = 100
+/** 吸附距离（屏幕像素） */
+const SNAP_DISTANCE = 6
 /** 粘贴 / 复制时的偏移（mm） */
 const DUPLICATE_OFFSET = 2
 
@@ -28,6 +31,8 @@ export class Operation {
   engine: LabelDesignerEngine
   tree: TreeNode;
   selectionNode?: TreeNode
+  /** 当前显示的对齐辅助线 */
+  guides: Guide[] = []
   /** 用户编辑（含撤销 / 重做）后触发；通过 load 载入数据时不触发 */
   onChange?: (schema: ILdSchema) => void
 
@@ -47,6 +52,7 @@ export class Operation {
     define<any>(this, {
       tree: observable.ref,
       selectionNode: observable.ref,
+      guides: observable.ref,
       past: observable.ref,
       future: observable.ref,
       clipboard: observable.ref,
@@ -184,6 +190,27 @@ export class Operation {
     // 连续粘贴时依次错开
     this.clipboard = {...this.clipboard, x, y}
     this.addNode(this.clipboard, {x, y})
+  }
+
+  /** 拖拽到指定位置；snap 为 true 时吸附标签及其他元素的边缘和中线，并显示辅助线 */
+  dragNodeTo(node: TreeNode, position: { x: number, y: number }, snap = true) {
+    const {box} = node
+    const moved = {...box, x: box.x + position.x - node.x, y: box.y + position.y - node.y}
+    const targets = [
+      {x: 0, y: 0, width: this.tree.props.w, height: this.tree.props.h},
+      ...this.tree.children.filter((item) => item !== node).map((item) => item.box),
+    ]
+    const {dx, dy, guides} = snap
+      ? snapBox(moved, targets, SNAP_DISTANCE / this.engine.viewport.scale)
+      : {dx: 0, dy: 0, guides: []}
+    batch(() => {
+      node.update({x: position.x + dx, y: position.y + dy})
+      this.guides = guides
+    })
+  }
+
+  clearGuides() {
+    if (this.guides.length > 0) this.guides = []
   }
 
   moveNodeBy(dx: number, dy: number, node = this.selectionNode) {

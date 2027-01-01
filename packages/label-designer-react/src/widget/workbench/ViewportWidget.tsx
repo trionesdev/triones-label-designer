@@ -5,6 +5,7 @@ import Konva from "konva";
 import {observer} from "@formily/reactive-react";
 import {Rule} from "./Rule";
 import {SelectionWidget} from "./SelectionWidget";
+import {GuideWidget} from "./GuideWidget";
 import {TreeNodeWidget} from "../TreeNodeWidget";
 import {useLabelDesigner} from "../../hooks";
 import {useDragDropMonitor, useDroppable} from "@dnd-kit/react";
@@ -161,6 +162,7 @@ export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
           <ContentWidget/>
         </Layer>
         <SelectionWidget/>
+        <GuideWidget/>
         <Rule width={width} height={height} scale={scale} x={x} y={y}/>
       </Stage>
     )}

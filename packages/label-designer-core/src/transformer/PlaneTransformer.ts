@@ -634,7 +634,7 @@ export class PlaneTransformer extends Konva.Group {
       this._attachedNodes.forEach((node) => node.fire("dragstart"));
     });
 
-    this.on(`dragmove.${SELF_DRAG_NS}`, () => {
+    this.on(`dragmove.${SELF_DRAG_NS}`, (e) => {
       const start = this._selfDragStart;
       if (!start) return;
 
@@ -645,8 +645,18 @@ export class PlaneTransformer extends Konva.Group {
       this._attachedNodes.forEach((node, index) => {
         const origin = start.nodeAbsolutePositions[index];
         node.setAbsolutePosition({x: origin.x + dx, y: origin.y + dy});
-        node.fire("dragmove");
+        node.fire("dragmove", {evt: e.evt});
       });
+
+      // 外部可能在 dragmove 中修正节点位置（如吸附），外框需跟随节点的实际位移
+      const first = this._attachedNodes[0]?.getAbsolutePosition();
+      const origin = start.nodeAbsolutePositions[0];
+      if (first && origin) {
+        this.setAbsolutePosition({
+          x: start.groupAbsolutePosition.x + first.x - origin.x,
+          y: start.groupAbsolutePosition.y + first.y - origin.y,
+        });
+      }
       this.getLayer()?.batchDraw();
     });
 
