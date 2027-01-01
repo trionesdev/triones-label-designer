@@ -11,6 +11,7 @@ type WorkbenchPanelProps = {
 
 const Panel = styled.div`
   flex: 1;
+  min-width: 0;
   background-color: #F0F0F0;
   display: flex;
   flex-direction: column;

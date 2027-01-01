@@ -1,26 +1,49 @@
-import React, {FC, PropsWithChildren, useEffect, useMemo} from "react"
+import React, {FC, PropsWithChildren, useEffect, useMemo, useRef} from "react"
 import {LabelDesignerContext} from "./context/LabelDesignerContext";
 import {LabelDesignerEngine} from "./model/LabelDesignerEngine";
-import {transformSchemaToTreeNode} from "./util";
+import {ILdSchema} from "./LdSchema";
 
 type LabelDesignerProps = {
-  value?: any
+  /** 标签数据，坐标与尺寸单位均为 mm */
+  value?: ILdSchema
+  /** 用户编辑后触发，可直接回写给 value */
+  onChange?: (value: ILdSchema) => void
+  /** 自定义引擎实例，便于在组件外调用打印、导出等能力；需保持引用稳定 */
+  engine?: LabelDesignerEngine
 }
 
-export const LabelDesigner: FC<PropsWithChildren<LabelDesignerProps>> = ({children, value}) => {
-
-  let engine = useMemo(() => new LabelDesignerEngine({}), [])
+export const LabelDesigner: FC<PropsWithChildren<LabelDesignerProps>> = ({
+                                                                           children,
+                                                                           value,
+                                                                           onChange,
+                                                                           engine: propsEngine
+                                                                         }) => {
+  const engine = useMemo(() => propsEngine ?? new LabelDesignerEngine(), [propsEngine])
+  const onChangeRef = useRef(onChange)
 
   useEffect(() => {
-    if (value){
-      const tree = transformSchemaToTreeNode(value)
-      engine.operation.tree.from(tree)
-    }
-  }, [value]);
+    onChangeRef.current = onChange
+  })
 
-  return <>
-    <LabelDesignerContext.Provider value={engine}>
-      {children}
-    </LabelDesignerContext.Provider>
-  </>
+  useEffect(() => {
+    const {operation} = engine
+    operation.onChange = (schema) => onChangeRef.current?.(schema)
+    return () => {
+      // 卸载前提交尚未落盘的输入，避免丢失
+      operation.commitLater.flush()
+      operation.onChange = undefined
+    }
+  }, [engine])
+
+  useEffect(() => {
+    // 受控模式下 onChange 回写的数据无需重新载入，否则会丢失选中与历史
+    if (value && !engine.operation.isCurrent(value)) {
+      engine.operation.load(value)
+      engine.fitViewport()
+    }
+  }, [engine, value]);
+
+  return <LabelDesignerContext.Provider value={engine}>
+    {children}
+  </LabelDesignerContext.Provider>
 }

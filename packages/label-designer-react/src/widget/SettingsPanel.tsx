@@ -1,11 +1,11 @@
-import React, {useMemo} from "react";
-import {FC} from "react";
+import React, {FC, useEffect, useMemo} from "react";
 import {useOperation} from "../hooks";
 import {observer} from "@formily/reactive-react";
 import {createSchemaField, FormProvider} from "@formily/react";
 import styled from "@emotion/styled";
-import {createForm, onFormValuesChange} from "@formily/core";
-import {merge} from "lodash-es";
+import {createForm, onFieldInputValueChange} from "@formily/core";
+import {toJS} from "@formily/reactive";
+import {ImageSourceInput} from "./ImageSourceInput";
 
 type SettingsPanelWidgetProps = {
   className?: string;
@@ -35,7 +35,8 @@ const Panel = styled.div`
     justify-content: space-between;
     border-bottom: 1px solid #d9d9d9;
     &-title{
-      font-size: 20px;
+      font-size: 16px;
+      font-weight: 600;
     }
   }
 
@@ -43,7 +44,7 @@ const Panel = styled.div`
     flex-grow: 2;
     flex-shrink: 2;
     overflow: hidden;
-    height: 100%;
+    min-height: 0;
 
     .form-wrapper {
       height: 100%;
@@ -54,6 +55,8 @@ const Panel = styled.div`
 
       .form-content {
         flex-grow: 1;
+        min-height: 0;
+        overflow-y: auto;
 
         .props-form {
           padding-inline: 20px;
@@ -65,38 +68,30 @@ const Panel = styled.div`
 `
 
 const SchemaField = createSchemaField({
-  components: {},
+  components: {ImageSourceInput},
 });
 
 export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps, children}) => {
-  const operation = useOperation()
-  const {selectionNode, tree} = operation!
+  const operation = useOperation()!
+  const settingsNode = operation.selectionNode || operation.tree
+  const {values} = settingsNode
 
-  const settingsNode = selectionNode || tree
+  const form = useMemo(() => createForm({
+    initialValues: settingsNode.values,
+    effects() {
+      // 只响应用户输入；画布操作引起的 setValues 不会触发，避免循环更新
+      onFieldInputValueChange('*', (field, form) => {
+        const key = String(field.path.segments[0])
+        settingsNode.update({[key]: toJS(form.values[key])})
+        operation.commitLater()
+      })
+    },
+  }), [operation, settingsNode]);
 
-  const form = useMemo(() => {
-    console.log('settings selectionNode', selectionNode)
-    console.log('settings selectionNode', selectionNode?.designerProps)
-    if (!selectionNode) {
-      return createForm()
-    }
-
-    const form = createForm({
-      initialValues: settingsNode?.defaultProps,
-      // values: selectionNode?.schema,
-      effects() {
-        onFormValuesChange((form: any) => {
-          selectionNode!.schema = merge(selectionNode!.schema, form.values);
-          if (selectionNode!.root == selectionNode) {
-
-          }
-        });
-      },
-    });
-
-    form.setValues(settingsNode?.schema)
-    return form;
-  }, [settingsNode, settingsNode?.id]);
+  // 画布 → 表单：拖拽、缩放、旋转等操作后同步显示
+  useEffect(() => {
+    form.setValues(values)
+  }, [form, settingsNode.x, settingsNode.y, settingsNode.schema])
 
   /**
    * 如果有Form组件，则使用Form组件包裹，如果没有则使用FormProvider包裹
@@ -104,20 +99,17 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
    */
   const formRender = (children: React.ReactNode) => {
     const formComp = components?.['Form'];
-    if (!form) {
-      return null
-    }
     if (formComp) {
-      return React.createElement(formComp, {form, ...formProps}, children);
+      return React.createElement(formComp, {key: settingsNode.id, form, ...formProps}, children);
     } else {
-      return React.createElement(FormProvider, {form}, children);
+      return React.createElement(FormProvider, {key: settingsNode.id, form}, children);
     }
   };
 
   return <Panel className={className}>
     <div className={`settings-header`}>
       <div className={`settings-header-title`}>
-        属性设置
+        {settingsNode.title}属性
       </div>
     </div>
     <div className={`settings-body`}>
@@ -127,7 +119,7 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
             {formRender(
               <SchemaField
                 components={components}
-                schema={settingsNode?.designerProps}
+                schema={settingsNode.designerProps}
               />,
             )}
           </div>

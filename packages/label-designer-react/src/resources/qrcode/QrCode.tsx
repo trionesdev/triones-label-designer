@@ -1,124 +1,106 @@
 import {LdFC} from "../../types";
-import {Group, Rect as KonvaRect, Transformer} from "react-konva";
-import React, {useEffect, useMemo, useRef, useState} from "react";
-import Konva from "konva";
+import {Shape} from "react-konva";
+import React, {useMemo} from "react";
 import QRCode from "qrcode";
 import {DesignerCore} from "../../externals";
-import createResource = DesignerCore.createResource;
-
-export const QrcodeSchema = {
-  type: 'qrcode',
-  title: '二维码',
-  properties: {
-    value: {
-      type: 'string',
-      title: '二维码内容',
-      default: 'https://example.com'
-    },
-  }
-}
+import {BoxNode, boxFields, InvalidContent, rotationField, selectField, textAreaField} from "../common";
 
 type QrcodeProps = {
   x?: number
   y?: number
   w?: number
   h?: number
+  rotation?: number
   value?: string
+  errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H'
 }
 
 export const QrCode: LdFC<QrcodeProps> = ({
-                                            x = 0,
-                                            y = 0,
-                                            w = 100,
-                                            h = 100,
+                                            x, y,
+                                            w = 20,
+                                            h = 20,
+                                            rotation,
                                             value = 'https://example.com',
+                                            errorCorrectionLevel = 'M',
                                           }) => {
-  const groupRef = useRef<Konva.Group>(null)
-  const transformerRef = useRef<Konva.Transformer>(null)
-  const [box, setBox] = useState<{ width: number, height: number }>({
-    width: w,
-    height: h,
-  })
-
-  const handleTransform = () => {
-    const group = groupRef.current
-    if (!group) return
-
-    const scaleX = group.scaleX()
-    const scaleY = group.scaleY()
-
-    setBox(prev => ({
-      width: Math.max(20, prev.width * scaleX),
-      height: Math.max(20, prev.height * scaleY),
-    }))
-
-    group.scaleX(1)
-    group.scaleY(1)
-    transformerRef.current?.forceUpdate()
-  }
-
   const modules = useMemo(() => {
-    const qr = QRCode.create(value, {errorCorrectionLevel: 'M'})
-    const count = qr.modules.size
-    const cellWidth = box.width / count
-    const cellHeight = box.height / count
-    const rects: React.ReactNode[] = []
-
-    for (let row = 0; row < count; row++) {
-      for (let col = 0; col < count; col++) {
-        if (qr.modules.get(row, col)) {
-          rects.push(
-            <KonvaRect
-              key={`${row}-${col}`}
-              x={col * cellWidth}
-              y={row * cellHeight}
-              width={cellWidth}
-              height={cellHeight}
-              fill="black"
-            />
-          )
-        }
-      }
+    try {
+      return QRCode.create(value, {errorCorrectionLevel}).modules
+    } catch {
+      // 内容为空或超出容量
+      return undefined
     }
-
-    return rects
-  }, [value, box.width, box.height])
-
-  useEffect(() => {
-    if (transformerRef.current && groupRef.current) {
-      transformerRef.current.nodes([groupRef.current])
-      transformerRef.current.getLayer()?.batchDraw()
-    }
-  }, [box, modules])
+  }, [value, errorCorrectionLevel])
 
   return (
-    <>
-      <Group ref={groupRef} draggable x={x} y={y} onTransform={handleTransform}>
-        {modules}
-      </Group>
-      <Transformer
-        ref={transformerRef}
-        rotateEnabled={false}
-        enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']}
-      />
-    </>
+    <BoxNode x={x} y={y} w={w} h={h} rotation={rotation}>
+      {(width, height) => {
+        if (!modules) {
+          return <InvalidContent w={width} h={height} message={value ? '内容过长' : '请输入二维码内容'}/>
+        }
+        // 始终保持正方形并在外框内居中，否则无法识别
+        const size = Math.min(width, height)
+        const cell = size / modules.size
+        return <Shape
+          x={(width - size) / 2}
+          y={(height - size) / 2}
+          width={size}
+          height={size}
+          fill="black"
+          // 同一路径一次填充，避免相邻模块之间出现抗锯齿缝隙
+          sceneFunc={(context, shape) => {
+            context.beginPath()
+            for (let row = 0; row < modules.size; row++) {
+              for (let col = 0; col < modules.size; col++) {
+                if (modules.get(row, col)) {
+                  context.rect(col * cell, row * cell, cell, cell)
+                }
+              }
+            }
+            context.fillStrokeShape(shape)
+          }}
+        />
+      }}
+    </BoxNode>
   )
 }
-QrCode.Resource = createResource([
+QrCode.Resource = DesignerCore.createResource([
   {
     name: 'QrCode',
     title: '二维码',
     icon: 'QrCodeIcon',
+    rotatable: true,
     schema: {
       "component-name": "QrCode",
       "component-props": {
-        w: 100,
-        h: 100
+        w: 20,
+        h: 20,
+        value: 'https://example.com',
       }
+    },
+    designerProps: {
+      propsSchema: {
+        type: 'object',
+        properties: {
+          value: textAreaField('二维码内容'),
+          errorCorrectionLevel: selectField('容错级别', [
+            {label: 'L (7%)', value: 'L'},
+            {label: 'M (15%)', value: 'M'},
+            {label: 'Q (25%)', value: 'Q'},
+            {label: 'H (30%)', value: 'H'},
+          ]),
+          ...boxFields,
+          rotation: rotationField,
+        },
+      },
+      defaultProps: {errorCorrectionLevel: 'M', rotation: 0},
     },
     transformer: {
       type: 'plane',
-      propsSchema: {},
+      propsSchema: {
+        keepRatio: true,
+        enabledAnchors: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+      },
     },
   }
 ])

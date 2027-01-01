@@ -1,135 +1,102 @@
-import {Group, Text as KonvaText, Transformer} from 'react-konva';
 import {LdFC} from "../../types";
-import React, {useEffect, useRef, useState} from "react";
-import Konva from "konva";
+import React from "react";
 import {DesignerCore} from "../../externals";
-import createResource = DesignerCore.createResource;
-import {useTree} from "../../hooks";
-
-export const TextSchema = {
-  type: 'text',
-  title: '文本',
-  properties: {
-    text: {
-      type: 'string',
-      title: '文本内容',
-      default: '文本内容'
-    },
-    fontSize: {
-      type: 'number',
-      title: '字体大小',
-      default: 12
-    },
-    fontWeight: {
-      type: 'string',
-      title: '字体粗细',
-      default: 'normal'
-    },
-    fontStyle: {
-      type: 'string',
-      title: '字体样式',
-      default: 'normal'
-    },
-    textAlign: {
-      type: 'string',
-    }
-  }
-}
+import {BoxNode, boxFields, MmText, numberField, rotationField, selectField, textAreaField, inputField} from "../common";
 
 type TextProps = {
   x?: number
   y?: number
   w?: number
   h?: number
-  text: string
+  rotation?: number
+  text?: string
+  /** 字号，单位 pt */
+  fontSize?: number
+  fontFamily?: string
+  fontWeight?: 'normal' | 'bold'
+  fontStyle?: 'normal' | 'italic'
+  textAlign?: 'left' | 'center' | 'right'
+  verticalAlign?: 'top' | 'middle' | 'bottom'
 }
 
-export const Text: LdFC<TextProps> = ({x = 0, y = 0, w = 150, h = 40, text, ...props}) => {
-  const tree = useTree()
-  const groupRef = useRef<Konva.Group>(null)
-  const transformerRef = useRef<Konva.Transformer>(null)
-  const [selected, setSelected] = useState(false)
-  const [box, setBox] = useState<{ width: number, height: number }>({
-    width: w,
-    height: h,
-  })
-
-  const handleTransform = () => {
-    const group = groupRef.current
-    if (!group) return
-
-    const scaleX = group.scaleX()
-    const scaleY = group.scaleY()
-
-    setBox(prev => ({
-      width: Math.max(20, prev.width * scaleX),
-      height: Math.max(20, prev.height * scaleY),
-    }))
-
-    group.scaleX(1)
-    group.scaleY(1)
-    transformerRef.current?.forceUpdate()
-  }
-
-  const handleSelect = () => {
-    setSelected(true)
-    tree?.selectNode()
-  }
-
-  useEffect(() => {
-    const transformer = transformerRef.current
-    const group = groupRef.current
-    if (!transformer || !group) return
-
-    if (selected) {
-      transformer.nodes([group])
-    } else {
-      transformer.nodes([])
-    }
-    transformer.getLayer()?.batchDraw()
-  }, [selected, box])
-
-  return (
-    <>
-      <Group
-        ref={groupRef}
-        x={x}
-        y={y}
-        draggable
-        onTransform={handleTransform}
-        onClick={handleSelect}
-        onTap={handleSelect}
-      >
-        <KonvaText
-          text={text}
-          fontSize={15}
-          width={box.width}
-          height={box.height}
-          align="center"
-          verticalAlign="middle"
-          wrap="word"
-        />
-      </Group>
-      <Transformer
-        ref={transformerRef}
-        rotateEnabled={false}
-        visible={selected}
-      />
-    </>
-  )
-}
-Text.Resource = createResource([
+export const Text: LdFC<TextProps> = ({
+                                        x, y,
+                                        w = 30, h = 8,
+                                        rotation,
+                                        text = '',
+                                        fontSize = 10,
+                                        fontFamily = 'Arial',
+                                        fontWeight = 'normal',
+                                        fontStyle = 'normal',
+                                        textAlign = 'left',
+                                        verticalAlign = 'middle',
+                                      }) => (
+  <BoxNode x={x} y={y} w={w} h={h} rotation={rotation}>
+    {(width, height) => <MmText
+      text={text}
+      fontSize={fontSize}
+      fontFamily={fontFamily}
+      fontStyle={`${fontStyle} ${fontWeight}`}
+      w={width}
+      h={height}
+      align={textAlign}
+      verticalAlign={verticalAlign}
+      wrap="word"
+    />}
+  </BoxNode>
+)
+Text.Resource = DesignerCore.createResource([
   {
     name: 'Text',
     title: '文本',
     icon: 'TextIcon',
+    rotatable: true,
     schema: {
       'component-name': 'Text',
       'component-props': {
-        w: 150,
-        h: 40,
+        w: 30,
+        h: 8,
         text: '文本内容'
       }
+    },
+    designerProps: {
+      propsSchema: {
+        type: 'object',
+        properties: {
+          text: textAreaField('文本内容'),
+          fontSize: numberField('字号 (pt)', {min: 1, step: 0.5}),
+          fontFamily: inputField('字体'),
+          fontWeight: selectField('字重', [
+            {label: '常规', value: 'normal'},
+            {label: '加粗', value: 'bold'},
+          ]),
+          fontStyle: selectField('字形', [
+            {label: '常规', value: 'normal'},
+            {label: '斜体', value: 'italic'},
+          ]),
+          textAlign: selectField('水平对齐', [
+            {label: '左对齐', value: 'left'},
+            {label: '居中', value: 'center'},
+            {label: '右对齐', value: 'right'},
+          ]),
+          verticalAlign: selectField('垂直对齐', [
+            {label: '顶部', value: 'top'},
+            {label: '居中', value: 'middle'},
+            {label: '底部', value: 'bottom'},
+          ]),
+          ...boxFields,
+          rotation: rotationField,
+        },
+      },
+      defaultProps: {
+        fontSize: 10,
+        fontFamily: 'Arial',
+        fontWeight: 'normal',
+        fontStyle: 'normal',
+        textAlign: 'left',
+        verticalAlign: 'middle',
+        rotation: 0,
+      },
     },
     transformer: {
       type: 'plane',

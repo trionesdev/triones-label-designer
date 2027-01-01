@@ -1,179 +1,174 @@
-import React, {FC, PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState} from "react";
+import React, {FC, PropsWithChildren, useCallback, useEffect, useRef} from "react";
 import styled from "@emotion/styled";
 import {Layer, Stage} from "react-konva";
 import Konva from "konva";
 import {observer} from "@formily/reactive-react";
 import {Rule} from "./Rule";
+import {SelectionWidget} from "./SelectionWidget";
 import {TreeNodeWidget} from "../TreeNodeWidget";
-import {useLabelDesigner, useOperation} from "../../hooks";
+import {useLabelDesigner} from "../../hooks";
 import {useDragDropMonitor, useDroppable} from "@dnd-kit/react";
-import {LineTransformer, PlaneTransformer} from "@trionesdev/label-designer-core";
+import {TreeNode} from "../../model/TreeNode";
 
 const Widget = styled.div`
   flex: 1;
+  min-height: 0;
   overflow: hidden;
-  height: 100%;
+  position: relative;
+  outline: none;
+
+  /* 避免 Stage 的固定尺寸撑开容器，导致窗口缩小时无法跟随 */
+  .konvajs-content {
+    position: absolute !important;
+  }
 `
 
-const findTreeNodeShape = (target: Konva.Node, stage: Konva.Stage, treeNodeIds: Set<string>) => {
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+}
+/** 方向键移动步长（mm） */
+const NUDGE = 0.5
+const NUDGE_LARGE = 5
+
+const isInsideTreeNode = (target: Konva.Node, treeNodes: Map<string, TreeNode>) => {
   let current: Konva.Node | null = target
-  while (current && current !== stage) {
-    const id = current.id()
-    if (id && treeNodeIds.has(id)) {
-      return current
-    }
+  while (current) {
+    if (treeNodes.has(current.id())) return true
     current = current.getParent()
   }
-  return null
+  return false
 }
 
 export const ViewportWidget: FC<PropsWithChildren> = observer(({children}) => {
   const widgetRef = useRef<HTMLDivElement>(null)
-  const componentsLayerRef = useRef<Konva.Layer>(null)
-  const transformerLayerRef = useRef<Konva.Layer>(null)
-  const engine = useLabelDesigner()
-  const operation = useOperation()
-  const {tree, selectionNode} = operation!
-  const [offset, setOffset] = useState({x: -200, y: -200})
-  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null)
+  const contentLayerRef = useRef<Konva.Layer>(null)
+  const engine = useLabelDesigner()!
+  const {operation, viewport} = engine
+  const {width, height, scale, x, y} = viewport
 
   useDroppable({
     id: 'viewport',
     element: widgetRef,
   });
-  const [size, setSize] = useState({width: 0, height: 0})
 
   useDragDropMonitor({
     onDragEnd(event) {
       if (event.canceled) return
       if (event.operation.target?.id !== 'viewport') return
+      const node = event.operation.source?.data?.source?.node as TreeNode | undefined
+      const rect = widgetRef.current?.getBoundingClientRect()
+      if (!node || !rect) return
 
       const position = event.operation.position.current
       const nativeEvent = event.nativeEvent as PointerEvent | MouseEvent | undefined
-      const rect = widgetRef.current?.getBoundingClientRect()
-
       const clientX = nativeEvent && 'clientX' in nativeEvent ? nativeEvent.clientX : position.x
       const clientY = nativeEvent && 'clientY' in nativeEvent ? nativeEvent.clientY : position.y
 
-      const x = rect ? clientX - rect.left : clientX
-      const y = rect ? clientY - rect.top : clientY
-
-      console.log('drop coordinates', {
-        x,
-        y,
-        client: {x: clientX, y: clientY},
-        position,
-      })
-      console.log('source', event)
-      console.log('source', event.operation.source?.data?.source?.node)
-      const node = event.operation.source?.data?.source?.node
-      tree.addChild(node, {x: x + offset.x, y: y + offset.y, operation})
-      console.log("tree", tree)
+      operation.addNode(node, viewport.toLabel({x: clientX - rect.left, y: clientY - rect.top}))
+      widgetRef.current?.focus({preventScroll: true})
     },
   })
-
-
-  const treeNodeIds = useMemo(
-    () => new Set(engine?.treeNodes.keys() ?? []),
-    [engine?.treeNodes, tree.children],
-  )
-
-
-  useEffect(() => {
-    console.log('viewport selectionNode', selectionNode)
-    transformerLayerRef.current?.removeChildren()
-    if (selectionNode) {
-      const selectionComp = componentsLayerRef.current?.findOne(`#${selectionNode.id}`) ?? null
-      if (selectionComp) {
-        let tr = null
-        switch (selectionNode.transformerType) {
-          case 'plane':
-            tr = new PlaneTransformer({
-              id: selectionNode.id,
-              keepRatio: true,
-              ignoreStroke: true,
-              draggable: true,
-              nodes: [selectionComp!],
-            });
-            break;
-          case 'line':
-            tr = new LineTransformer({
-              id: selectionNode.id,
-              ignoreStroke: true,
-              draggable: true,
-              nodes: [selectionComp!],
-            });
-            break;
-          default:
-        }
-
-        console.log('tr', tr)
-        if (tr) {
-          transformerLayerRef.current?.add(tr);
-        }
-      }
-    }
-
-  }, [selectionNode])
 
   useEffect(() => {
     const el = widgetRef.current
     if (!el) return
 
     const updateSize = () => {
-      setSize({width: el.clientWidth, height: el.clientHeight})
+      const isFirst = viewport.width === 0
+      viewport.resize(el.clientWidth, el.clientHeight)
+      if (isFirst) engine.fitViewport()
     }
 
     updateSize()
     const resizeObserver = new ResizeObserver(updateSize)
     resizeObserver.observe(el)
     return () => resizeObserver.disconnect()
-  }, [])
+  }, [engine, viewport])
 
-  const handleStageMouseMove = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
-    const stage = e.target.getStage()
-    if (!stage) return
-
-    if (e.target === stage) {
-      setHoveredNodeId(null)
-      return
+  // React 的 onWheel 是 passive 监听，无法阻止浏览器缩放页面
+  useEffect(() => {
+    const el = widgetRef.current
+    if (!el) return
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      if (e.ctrlKey || e.metaKey) {
+        const rect = el.getBoundingClientRect()
+        viewport.zoomTo(viewport.scale * Math.exp(-e.deltaY * 0.002), {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        })
+      } else if (e.shiftKey && !e.deltaX) {
+        viewport.pan(-e.deltaY, 0)
+      } else {
+        viewport.pan(-e.deltaX, -e.deltaY)
+      }
     }
+    el.addEventListener('wheel', handleWheel, {passive: false})
+    return () => el.removeEventListener('wheel', handleWheel)
+  }, [viewport])
 
-    const shape = findTreeNodeShape(e.target, stage, treeNodeIds)
-    setHoveredNodeId(shape?.id() || null)
-  }, [treeNodeIds])
+  const setContentLayer = useCallback((layer: Konva.Layer | null) => {
+    contentLayerRef.current = layer
+    engine.contentLayer = layer
+  }, [engine])
 
-  const handleStageMouseLeave = useCallback(() => {
-    setHoveredNodeId(null)
-  }, [])
-
-  const handleStageMouseDown = (e: Konva.KonvaEventObject<MouseEvent>) => {
-    if (e.target === e.target.getStage()) {
-      operation?.clearSelectionNode()
+  const handleStagePointerDown = (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
+    widgetRef.current?.focus({preventScroll: true})
+    const onContent = e.target === e.target.getStage() || e.target.getLayer() === contentLayerRef.current
+    if (onContent && !isInsideTreeNode(e.target, engine.treeNodes)) {
+      operation.clearSelectionNode()
     }
   }
 
-  return <Widget ref={widgetRef}>
-    {size.width > 0 && size.height > 0 && (
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const key = e.key.toLowerCase()
+    const arrow = ARROWS[e.key]
+    let handled = true
+
+    if (e.ctrlKey || e.metaKey) {
+      if (key === 'z' && !e.shiftKey) operation.undo()
+      else if (key === 'y' || key === 'z') operation.redo()
+      else if (key === 'c') operation.copyNode()
+      else if (key === 'v') operation.pasteNode()
+      else if (key === 'd') operation.duplicateNode()
+      else handled = false
+    } else if (key === 'delete' || key === 'backspace') {
+      operation.removeNode()
+    } else if (key === 'escape') {
+      operation.clearSelectionNode()
+    } else if (arrow && operation.selectionNode) {
+      const step = e.shiftKey ? NUDGE_LARGE : NUDGE
+      operation.moveNodeBy(arrow[0] * step, arrow[1] * step)
+    } else {
+      handled = false
+    }
+
+    if (handled) e.preventDefault()
+  }
+
+  return <Widget ref={widgetRef} tabIndex={0} aria-label="标签画布" onKeyDown={handleKeyDown}>
+    {width > 0 && height > 0 && (
       <Stage
-        width={size.width}
-        height={size.height}
-        onMouseDown={handleStageMouseDown}
-        onMouseMove={handleStageMouseMove}
-        onMouseLeave={handleStageMouseLeave}
-        onDragMove={(e) => {
-          // console.log('layer drag move', e)
-          // console.log('layer drag move', e.target.x())
-          // setOffset({x: offset.x - e.target.x(), y: offset.y - e.target.y()})
-        }}
+        width={width}
+        height={height}
+        onMouseDown={handleStagePointerDown}
+        onTouchStart={handleStagePointerDown}
       >
-        <Layer ref={componentsLayerRef} offsetX={offset.x} offsetY={offset.y}>
-          <TreeNodeWidget treeNode={tree}/>
+        <Layer ref={setContentLayer} x={x} y={y} scaleX={scale} scaleY={scale}>
+          <ContentWidget/>
         </Layer>
-        <Layer ref={transformerLayerRef}>
-        </Layer>
-        <Rule width={size.width} height={size.height} offsetX={offset.x} offsetY={offset.y}/>
+        <SelectionWidget/>
+        <Rule width={width} height={height} scale={scale} x={x} y={y}/>
       </Stage>
     )}
+    {children}
   </Widget>
+})
+
+const ContentWidget: FC = observer(() => {
+  const engine = useLabelDesigner()!
+  return <TreeNodeWidget treeNode={engine.operation.tree}/>
 })

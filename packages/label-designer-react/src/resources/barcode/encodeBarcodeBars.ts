@@ -2,7 +2,7 @@ import JsBarcode from "jsbarcode";
 
 type BarcodeEncoding = {
   data: string
-  barcodePadding?: number
+  text?: string
 }
 
 export type BarSegment = {
@@ -10,58 +10,32 @@ export type BarSegment = {
   width: number
 }
 
+export type EncodedBarcode = {
+  bars: BarSegment[]
+  /** 总模块数 */
+  moduleCount: number
+  /** 供人识读的文本，包含自动补齐的校验位 */
+  text: string
+}
+
+/** 编码条形码；内容不符合编码格式时抛出异常 */
 export function encodeBarcodeBars(
   value: string,
   format = 'CODE128',
-): BarSegment[] {
+): EncodedBarcode {
   const barcodeObject: { encodings?: BarcodeEncoding[] } = {}
-  JsBarcode(barcodeObject, value, {
-    format,
-    displayValue: false,
-    margin: 0,
-    width: 1,
-    height: 1,
-  })
+  JsBarcode(barcodeObject, value, {format, flat: true})
 
   const encodings = barcodeObject.encodings ?? []
-  const bars: BarSegment[] = []
-  let offsetX = 0
+  const binary = encodings.map(({data}) => data).join('')
+  const bars = Array.from(binary.matchAll(/1+/g), (match) => ({
+    x: match.index,
+    width: match[0].length,
+  }))
 
-  for (const encoding of encodings) {
-    const binary = encoding.data
-    const padding = encoding.barcodePadding ?? 0
-    let barWidth = 0
-    let x = 0
-
-    for (let b = 0; b < binary.length; b++) {
-      x = b + padding
-
-      if (binary[b] === '1') {
-        barWidth++
-      } else if (barWidth > 0) {
-        bars.push({
-          x: offsetX + x - barWidth,
-          width: barWidth,
-        })
-        barWidth = 0
-      }
-    }
-
-    if (barWidth > 0) {
-      bars.push({
-        x: offsetX + x - (barWidth - 1),
-        width: barWidth,
-      })
-    }
-
-    offsetX += binary.length
+  return {
+    bars,
+    moduleCount: binary.length,
+    text: encodings.map(({text}) => text ?? '').join(''),
   }
-
-  return bars
-}
-
-export function getBarcodeModuleCount(bars: BarSegment[]): number {
-  if (bars.length === 0) return 0
-  const lastBar = bars[bars.length - 1]
-  return lastBar.x + lastBar.width
 }

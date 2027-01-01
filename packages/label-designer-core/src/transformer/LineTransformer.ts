@@ -31,7 +31,6 @@ export type LineTransformerConfig = Konva.ContainerConfig & {
 };
 
 const EVENT_NS = "transformerLine";
-const DRAG_NS = "transformerLineDrag";
 
 const findLineShape = (node: Konva.Node): Konva.Line | null => {
   if (node.getClassName() === "Line") {
@@ -193,6 +192,7 @@ export class LineTransformer extends Konva.Group {
   private _anchorStrokeWidth = 1;
   private _anchorFill = "#ffffff";
   private _minLength = 5;
+  private _stopTransform: (() => void) | null = null;
 
   constructor(config: LineTransformerConfig = {}) {
     const {
@@ -230,11 +230,13 @@ export class LineTransformer extends Konva.Group {
     } else {
       this.visible(false);
     }
+  }
 
-    this.on("destroy", () => {
-      this._detachNodeListeners();
-      this.getStage()?.off(`.${DRAG_NS}`);
-    });
+  // Konva 的 destroy 不会触发 "destroy" 事件，需覆写以解除监听
+  destroy() {
+    this._stopTransform?.();
+    this._detachNodeListeners();
+    return super.destroy();
   }
 
   nodes(): Konva.Node[];
@@ -314,6 +316,11 @@ export class LineTransformer extends Konva.Group {
     this._rebuildAnchors();
   }
 
+  private _setCursor(cursor: string) {
+    const container = this.getStage()?.container();
+    if (container) container.style.cursor = cursor;
+  }
+
   private _rebuildAnchors() {
     this._anchors.forEach((anchor) => anchor.destroy());
     this._anchors.clear();
@@ -329,7 +336,13 @@ export class LineTransformer extends Konva.Group {
         hitStrokeWidth: 12,
       });
 
-      anchor.on("mousedown", (evt) => this._handleAnchorMouseDown(name, evt));
+      anchor.on("mouseenter", () => this._setCursor("crosshair"));
+      anchor.on("mouseleave", () => {
+        if (!this._transforming) this._setCursor("default");
+      });
+      anchor.on("mousedown touchstart", (evt) =>
+        this._handleAnchorMouseDown(name, evt),
+      );
 
       this._anchors.set(name, anchor);
       this.add(anchor);
@@ -392,10 +405,11 @@ export class LineTransformer extends Konva.Group {
 
   private _handleAnchorMouseDown(
     anchor: LineAnchorName,
-    e: Konva.KonvaEventObject<MouseEvent>,
+    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>,
   ) {
     e.cancelBubble = true;
-    if (!this._endpoints) return;
+    const stage = e.target.getStage();
+    if (!this._endpoints || !stage) return;
 
     this._transforming = {
       anchor,
@@ -403,15 +417,26 @@ export class LineTransformer extends Konva.Group {
       orientation: this._orientation,
     };
 
-    const stage = e.target.getStage();
-    if (!stage) return;
-
-    const onMove = () => {
+    const onMove = (evt: MouseEvent | TouchEvent) => {
       const transforming = this._transforming;
       if (!transforming) return;
 
-      const pointer = stage.getPointerPosition();
+      stage.setPointersPositions(evt);
+      let pointer = stage.getPointerPosition();
       if (!pointer) return;
+
+      // 按住 Shift 时吸附为水平 / 垂直
+      if (evt.shiftKey && !transforming.orientation) {
+        const {startX, startY, endX, endY} = transforming.startEndpoints;
+        const fixed =
+          transforming.anchor === "start"
+            ? {x: endX, y: endY}
+            : {x: startX, y: startY};
+        pointer =
+          Math.abs(pointer.x - fixed.x) >= Math.abs(pointer.y - fixed.y)
+            ? {x: pointer.x, y: fixed.y}
+            : {x: fixed.x, y: pointer.y};
+      }
 
       const next = constrainEndpoints(
         transforming.orientation,
@@ -430,17 +455,32 @@ export class LineTransformer extends Konva.Group {
       this.getLayer()?.batchDraw();
     };
 
+    const stop = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("touchend", onUp);
+      window.removeEventListener("touchcancel", onUp);
+      this._transforming = null;
+      this._stopTransform = null;
+    };
+
     const onUp = () => {
-      stage.off(`.${DRAG_NS}`);
+      stop();
       this._attachedNodes.forEach((node) => {
         node.fire("transformend");
       });
-      this._transforming = null;
+      this._setCursor("default");
       this.forceUpdate();
     };
 
-    stage.on(`mousemove.${DRAG_NS}`, onMove);
-    stage.on(`mouseup.${DRAG_NS}`, onUp);
+    // 监听 window，指针移出画布后仍可继续 / 正常结束
+    this._stopTransform = stop;
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("touchmove", onMove);
+    window.addEventListener("mouseup", onUp);
+    window.addEventListener("touchend", onUp);
+    window.addEventListener("touchcancel", onUp);
   }
 }
 

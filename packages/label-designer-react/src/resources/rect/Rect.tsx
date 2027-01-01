@@ -1,59 +1,48 @@
 import {LdFC} from "../../types";
-import {Group, Rect as KonvaRect} from "react-konva";
-import React, {useRef, useState} from "react";
-import Konva from "konva";
+import {Rect as KonvaRect} from "react-konva";
+import React from "react";
 import {DesignerCore} from "../../externals";
-import createResource = DesignerCore.createResource;
-import {useTree} from "../../hooks";
+import {BoxNode, boxFields, mmField, switchField} from "../common";
 
 type RectProps = {
   x?: number,
   y?: number,
   w?: number,
   h?: number
+  /** 边框宽度（mm），0 表示无边框 */
+  strokeWidth?: number
+  /** 圆角（mm） */
+  cornerRadius?: number
+  /** 是否填充为黑色 */
+  filled?: boolean
 }
 
-export const Rect: LdFC<RectProps> = ({x = 0, y = 0, w = 100, h = 100, ...props}) => {
-  const tree = useTree()
-  const groupRef = useRef<Konva.Group>(null)
-  const [box, setBox] = useState<{ width: number, height: number }>({
-    width: w,
-    height: h,
-  })
-
-  /** PlaneTransformer ignoreStroke 烘焙 scale 后，同步子 Rect 宽高到 React state */
-  const handleTransform = () => {
-    // const group = groupRef.current
-    // if (!group) return
-    // // scale 未复位时表示未烘焙，保持由 scale 控制视觉尺寸
-    // if (group.scaleX() !== 1 || group.scaleY() !== 1) return
-    //
-    // const child = group.getChildren()[0] as Konva.Rect | undefined
-    // if (!child || typeof child.width !== "function") return
-    //
-    // setBox({
-    //   width: child.width(),
-    //   height: child.height(),
-    // })
-  }
-
+export const Rect: LdFC<RectProps> = ({
+                                        x, y,
+                                        w = 20, h = 20,
+                                        strokeWidth = 0.3,
+                                        cornerRadius = 0,
+                                        filled = false
+                                      }) => {
+  // 描边向内绘制，使外框尺寸等于 w × h
+  const stroke = Math.min(strokeWidth, w, h)
   return (
-    <>
-      <Group id={tree?.id} ref={groupRef} x={x} y={y} draggable
-             onClick={(e) => {
-               tree?.selectNode()
-             }}
-             onDragMove={(e) => {
-               console.log(e.target.x(), e.target.y())
-             }}
-             onTransform={handleTransform}>
-        <KonvaRect stroke={"black"} strokeWidth={2} width={box.width}
-                   height={box.height}/>
-      </Group>
-    </>
+    <BoxNode x={x} y={y} w={w} h={h}>
+      {(width, height) => <KonvaRect
+        x={stroke / 2}
+        y={stroke / 2}
+        width={width - stroke}
+        height={height - stroke}
+        cornerRadius={cornerRadius}
+        stroke="black"
+        strokeWidth={stroke}
+        strokeEnabled={stroke > 0}
+        fill={filled ? 'black' : undefined}
+      />}
+    </BoxNode>
   )
 }
-Rect.Resource = createResource([
+Rect.Resource = DesignerCore.createResource([
   {
     name: 'Rect',
     title: '矩形',
@@ -61,29 +50,21 @@ Rect.Resource = createResource([
     schema: {
       'component-name': 'Rect',
       'component-props': {
-        w: 100,
-        h: 100
+        w: 20,
+        h: 20
       }
     },
     designerProps: {
       propsSchema: {
         type: 'object',
         properties: {
-          input: {
-            type: 'string',
-            title: '输入框',
-            'x-decorator': 'FormItem',
-            'x-component': 'Input',
-          },
-          select: {
-            type: 'string',
-            title: '下拉框',
-            'x-decorator': 'FormItem',
-            'x-component': 'Select',
-            'x-component-props': {},
-          },
+          ...boxFields,
+          strokeWidth: mmField('边框宽度', {min: 0, step: 0.1}),
+          cornerRadius: mmField('圆角', {min: 0}),
+          filled: switchField('填充黑色'),
         },
       },
+      defaultProps: {strokeWidth: 0.3, cornerRadius: 0, filled: false},
     },
     transformer: {
       type: 'plane',
