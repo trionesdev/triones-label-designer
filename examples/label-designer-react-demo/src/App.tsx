@@ -29,7 +29,7 @@ const DEFAULT_LABEL: ILdSchema = {
       'component-name': 'Text',
       x: 5,
       y: 5,
-      'component-props': {text: '资产标签', w: 60, h: 8, fontSize: 16, fontWeight: 'bold'}
+      'component-props': {value: '资产标签', w: 60, h: 8, fontSize: 16, fontWeight: 'bold'}
     },
     {
       'component-name': 'Line',

@@ -9,7 +9,7 @@ type TextProps = {
   w?: number
   h?: number
   rotation?: number
-  text?: string
+  value?: string
   /** 字号，单位 pt */
   fontSize?: number
   fontFamily?: string
@@ -23,7 +23,7 @@ export const Text: LdFC<TextProps> = ({
                                         x, y,
                                         w = 30, h = 8,
                                         rotation,
-                                        text = '',
+                                        value = '',
                                         fontSize = 10,
                                         fontFamily = 'Arial',
                                         fontWeight = 'normal',
@@ -33,7 +33,7 @@ export const Text: LdFC<TextProps> = ({
                                       }) => (
   <BoxNode x={x} y={y} w={w} h={h} rotation={rotation}>
     {(width, height) => <MmText
-      text={text}
+      text={value}
       fontSize={fontSize}
       fontFamily={fontFamily}
       fontStyle={`${fontStyle} ${fontWeight}`}
@@ -56,14 +56,14 @@ Text.Resource = DesignerCore.createResource([
       'component-props': {
         w: 30,
         h: 8,
-        text: '文本内容'
+        value: '文本内容'
       }
     },
     designerProps: {
       valueSchema: {
         type: 'object',
         properties: {
-          text: textAreaField('文本内容'),
+          value: textAreaField('文本内容'),
         },
       },
       propsSchema: {
