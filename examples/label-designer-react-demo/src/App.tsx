@@ -17,6 +17,7 @@ import {
 } from "@trionesdev/label-designer-react";
 import {useState} from "react";
 import {AntdSettingsPanel} from "./AntdSettingsPanel.tsx";
+import {SchemaDialog} from "./SchemaDialog.tsx";
 
 const STORAGE_KEY = 'label-designer-demo'
 
@@ -74,6 +75,7 @@ function App() {
         </ResourcesPanel>
         <WorkbenchPanel components={{Label, Text, Rect, Circle, QrCode, Barcode, Image, Line}}>
           <ToolbarWidget>
+            <SchemaDialog value={data}/>
             <button type="button" onClick={() => handleChange(DEFAULT_LABEL)}>重置示例</button>
           </ToolbarWidget>
           <ViewportWidget/>
