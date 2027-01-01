@@ -44,6 +44,11 @@ export type PlaneTransformerConfig = Konva.ContainerConfig & {
   padding?: number;
   keepRatio?: boolean;
   boundBoxFunc?: (oldBox: PlaneTransformerBox, newBox: PlaneTransformerBox) => PlaneTransformerBox;
+  /**
+   * 受控拉伸：传入后不再直接修改节点，而是把目标包围盒（节点父级坐标系）交给外部，
+   * 由外部更新数据并重新渲染。仅支持附着单个节点。
+   */
+  onResize?: (node: Konva.Node, box: PlaneTransformerBox) => void;
 };
 
 const ALL_ANCHORS: PlaneAnchorName[] = [
@@ -70,7 +75,6 @@ const ANCHOR_CURSORS: Record<PlaneAnchorName, string> = {
 
 const MIN_SIZE = 5;
 const EVENT_NS = "transformer";
-const DRAG_NS = "transformerDrag";
 const SELF_DRAG_NS = "transformerSelfDrag";
 
 const getNodesClientRect = (
@@ -355,6 +359,8 @@ export class PlaneTransformer extends Konva.Group {
     oldBox: PlaneTransformerBox,
     newBox: PlaneTransformerBox,
   ) => PlaneTransformerBox;
+  private _onResize?: PlaneTransformerConfig["onResize"];
+  private _stopTransform: (() => void) | null = null;
 
   constructor(config: PlaneTransformerConfig = {}) {
     const {
@@ -375,6 +381,7 @@ export class PlaneTransformer extends Konva.Group {
       padding = 0,
       keepRatio = false,
       boundBoxFunc,
+      onResize,
       ...groupConfig
     } = config;
 
@@ -396,6 +403,7 @@ export class PlaneTransformer extends Konva.Group {
     this._padding = padding;
     this._keepRatio = keepRatio;
     this._boundBoxFunc = boundBoxFunc;
+    this._onResize = onResize;
 
     this._buildUI();
     this._bindSelfDrag();
@@ -405,11 +413,13 @@ export class PlaneTransformer extends Konva.Group {
     } else {
       this.visible(false);
     }
+  }
 
-    this.on("destroy", () => {
-      this._detachNodeListeners();
-      this.getStage()?.off(`.${DRAG_NS}`);
-    });
+  // Konva 的 destroy 不会触发 "destroy" 事件，需覆写以解除监听
+  destroy() {
+    this._stopTransform?.();
+    this._detachNodeListeners();
+    return super.destroy();
   }
 
   nodes(): Konva.Node[];
@@ -428,6 +438,8 @@ export class PlaneTransformer extends Konva.Group {
   }
 
   forceUpdate() {
+    // 自身拖拽期间 Group 已带位移，重算会导致边框重复偏移；拖拽结束后会再次更新
+    if (this._selfDragStart) return;
     this._box = getNodesClientRect(this._attachedNodes, false);
     this._updateUI();
     this.getLayer()?.batchDraw();
@@ -545,7 +557,7 @@ export class PlaneTransformer extends Konva.Group {
         if (this._transforming) return;
         this._setCursor("default");
       });
-      anchor.on("mousedown", (evt) => this._handleAnchorMouseDown(name, evt));
+      anchor.on("mousedown touchstart", (evt) => this._handleAnchorMouseDown(name, evt));
 
       this._anchors.set(name, anchor);
       this.add(anchor);
@@ -622,7 +634,7 @@ export class PlaneTransformer extends Konva.Group {
       this._attachedNodes.forEach((node) => node.fire("dragstart"));
     });
 
-    this.on(`dragmove.${SELF_DRAG_NS}`, () => {
+    this.on(`dragmove.${SELF_DRAG_NS}`, (e) => {
       const start = this._selfDragStart;
       if (!start) return;
 
@@ -633,8 +645,18 @@ export class PlaneTransformer extends Konva.Group {
       this._attachedNodes.forEach((node, index) => {
         const origin = start.nodeAbsolutePositions[index];
         node.setAbsolutePosition({x: origin.x + dx, y: origin.y + dy});
-        node.fire("dragmove");
+        node.fire("dragmove", {evt: e.evt});
       });
+
+      // 外部可能在 dragmove 中修正节点位置（如吸附），外框需跟随节点的实际位移
+      const first = this._attachedNodes[0]?.getAbsolutePosition();
+      const origin = start.nodeAbsolutePositions[0];
+      if (first && origin) {
+        this.setAbsolutePosition({
+          x: start.groupAbsolutePosition.x + first.x - origin.x,
+          y: start.groupAbsolutePosition.y + first.y - origin.y,
+        });
+      }
       this.getLayer()?.batchDraw();
     });
 
@@ -676,10 +698,11 @@ export class PlaneTransformer extends Konva.Group {
 
   private _handleAnchorMouseDown(
     anchor: PlaneAnchorName,
-    e: Konva.KonvaEventObject<MouseEvent>,
+    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>,
   ) {
     e.cancelBubble = true;
-    if (!this._box) return;
+    const stage = e.target.getStage();
+    if (!this._box || !stage) return;
 
     this._transforming = {
       anchor,
@@ -688,13 +711,11 @@ export class PlaneTransformer extends Konva.Group {
 
     this._setCursor(ANCHOR_CURSORS[anchor]);
 
-    const stage = e.target.getStage();
-    if (!stage) return;
-
-    const onMove = () => {
+    const onMove = (evt: MouseEvent | TouchEvent) => {
       const transforming = this._transforming;
       if (!transforming) return;
 
+      stage.setPointersPositions(evt);
       const pointer = stage.getPointerPosition();
       if (!pointer) return;
 
@@ -707,6 +728,11 @@ export class PlaneTransformer extends Konva.Group {
 
       if (this._boundBoxFunc) {
         nextBox = this._boundBoxFunc(transforming.startBox, nextBox);
+      }
+
+      if (this._onResize) {
+        this._resizeControlled(nextBox);
+        return;
       }
 
       const visualBox = getNodesClientRect(this._attachedNodes, false);
@@ -736,18 +762,55 @@ export class PlaneTransformer extends Konva.Group {
       this.getLayer()?.batchDraw();
     };
 
+    const stop = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("touchend", onUp);
+      window.removeEventListener("touchcancel", onUp);
+      this._transforming = null;
+      this._stopTransform = null;
+    };
+
     const onUp = () => {
-      stage.off(`.${DRAG_NS}`);
+      stop();
       this._attachedNodes.forEach((node) => {
         node.fire("transformend");
       });
-      this._transforming = null;
       this._setCursor("default");
       this.forceUpdate();
     };
 
-    stage.on(`mousemove.${DRAG_NS}`, onMove);
-    stage.on(`mouseup.${DRAG_NS}`, onUp);
+    // 监听 window，指针移出画布后仍可继续 / 正常结束
+    this._stopTransform = stop;
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("touchmove", onMove);
+    window.addEventListener("mouseup", onUp);
+    window.addEventListener("touchend", onUp);
+    window.addEventListener("touchcancel", onUp);
+  }
+
+  private _resizeControlled(nextBox: PlaneTransformerBox) {
+    const node = this._attachedNodes[0];
+    const parent = node?.getParent();
+    if (!node || !parent) return;
+
+    const inverse = parent.getAbsoluteTransform().copy().invert();
+    const topLeft = inverse.point({
+      x: nextBox.x,
+      y: nextBox.y,
+    });
+    const bottomRight = inverse.point({
+      x: nextBox.x + nextBox.width,
+      y: nextBox.y + nextBox.height,
+    });
+
+    this._onResize?.(node, {
+      x: topLeft.x,
+      y: topLeft.y,
+      width: bottomRight.x - topLeft.x,
+      height: bottomRight.y - topLeft.y,
+    });
   }
 }
 

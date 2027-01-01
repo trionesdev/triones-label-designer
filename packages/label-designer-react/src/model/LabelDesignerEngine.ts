@@ -1,14 +1,20 @@
 import {TreeNode} from "./TreeNode";
-import {define} from "@formily/reactive";
 import React from "react";
+import Konva from "konva";
 import {Barcode, Circle, Image, LucideText, Minus, QrCode, RectangleHorizontal} from "lucide-react"
 import {Operation} from "./Operation";
-import {IResource, LdFC} from "../types";
+import {Viewport} from "./Viewport";
+import {RenderStatus} from "./RenderStatus";
+import {printImages} from "./printImages";
+import {define, observable} from "@formily/reactive";
+import {ILabelField, IResource, LdFC} from "../types";
+import {MM_PER_INCH} from "../util/unit-utils";
 
 export type DesignerIcon = React.ComponentType<{ size?: number | string }>
 
-export interface ILabelDesignerEngine {
-  tree?: TreeNode
+export interface IExportImageOptions {
+  /** 输出分辨率，默认 300 */
+  dpi?: number
 }
 
 export class LabelDesignerEngine {
@@ -25,14 +31,54 @@ export class LabelDesignerEngine {
   treeNodes: Map<string, TreeNode> = new Map<string, TreeNode>();
 
   operation: Operation
+  viewport = new Viewport()
+  renderStatus = new RenderStatus()
+  /** 可供组件绑定的业务字段 */
+  fields: ILabelField[] = []
+  /** 标签内容所在图层，由 ViewportWidget 挂载时设置 */
+  contentLayer: Konva.Layer | null = null
 
-  constructor(args: ILabelDesignerEngine) {
+  constructor() {
     this.operation = new Operation({engine: this})
-    this.makeObservable()
+    define(this, {fields: observable.ref})
   }
 
-  makeObservable() {
-    define(this, {})
+  /** 缩放画布以完整显示标签 */
+  fitViewport() {
+    const {w, h} = this.operation.tree.props
+    this.viewport.fit(w, h)
+  }
+
+  /** 按标签实际尺寸导出 PNG（data URL），超出标签范围的内容会被裁掉 */
+  toDataURL({dpi = 300}: IExportImageOptions = {}): string {
+    if (!this.contentLayer) {
+      throw new Error('画布尚未就绪')
+    }
+    const {w, h} = this.operation.tree.props
+    const scale = dpi / MM_PER_INCH
+    const stage = new Konva.Stage({
+      container: document.createElement('div'),
+      width: Math.round(w * scale),
+      height: Math.round(h * scale),
+    })
+    try {
+      stage.add(this.contentLayer.clone({x: 0, y: 0, scaleX: scale, scaleY: scale}))
+      // 不用 stage.toDataURL：含跨域图片时它会吞掉异常并返回空字符串
+      return stage.toCanvas({pixelRatio: 1}).toDataURL()
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'SecurityError') {
+        throw new Error('标签中的图片不允许跨域读取，无法导出或打印，请改用本地图片')
+      }
+      throw e
+    } finally {
+      stage.destroy()
+    }
+  }
+
+  /** 调起浏览器打印，纸张尺寸为标签尺寸 */
+  async print({dpi = 600}: IExportImageOptions = {}) {
+    const {w, h} = this.operation.tree.props
+    await printImages([this.toDataURL({dpi})], w, h)
   }
 
   registerIcons(icons: Record<string, DesignerIcon>) {

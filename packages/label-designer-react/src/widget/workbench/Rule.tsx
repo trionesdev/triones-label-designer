@@ -1,22 +1,29 @@
 import React, {FC, useMemo} from "react";
 import {Group, Layer, Line, Rect, Text} from "react-konva";
+import {RULER_SIZE} from "../../model/Viewport";
 
 type RuleProps = {
   width: number
   height: number
-  offsetX?: number
-  offsetY?: number
+  /** 每毫米像素数 */
+  scale: number
+  /** 标签原点在画布上的像素位置 */
+  x: number
+  y: number
 }
 
 type Tick = {
-  canvasPos: number
+  /** 毫米值 */
+  value: number
+  /** 画布像素位置 */
+  position: number
   size: number
   label?: string
 }
 
-const RULER_SIZE = 20
-const MINOR_STEP = 2
-const MAJOR_STEP = 100
+/** 可选的主刻度间隔（mm） */
+const MAJOR_STEPS = [1, 5, 10, 20, 50, 100, 200, 500, 1000]
+const MIN_MAJOR_PX = 50
 
 const RULER_BG = "#ffffff"
 const RULER_BORDER = "#c8c8c8"
@@ -24,48 +31,32 @@ const TICK_COLOR = "#666"
 const ORIGIN_COLOR = "#333"
 const LABEL_COLOR = "#444"
 
-const alignStart = (value: number, step: number) => Math.floor(value / step) * step
-const alignEnd = (value: number, step: number) => Math.ceil(value / step) * step
-
-const buildTicks = (min: number, max: number, rulerSize: number): Tick[] => {
+const buildTicks = (origin: number, length: number, scale: number): Tick[] => {
+  const major = MAJOR_STEPS.find((step) => step * scale >= MIN_MAJOR_PX) ?? MAJOR_STEPS[MAJOR_STEPS.length - 1]
+  const minor = major / 10
+  const start = Math.ceil((RULER_SIZE - origin) / scale / minor)
+  const end = Math.floor((length - origin) / scale / minor)
   const ticks: Tick[] = []
-  const start = alignStart(min, MINOR_STEP)
-  const end = alignEnd(max, MINOR_STEP)
 
-  for (let canvasPos = start; canvasPos <= end; canvasPos += MINOR_STEP) {
-    const isMajor = canvasPos % MAJOR_STEP === 0
-    const isMid = canvasPos % 10 === 0 && !isMajor
+  // 按整数序号迭代，避免小数步长累加误差
+  for (let index = start; index <= end; index++) {
+    const value = index * minor
+    const isMajor = index % 10 === 0
+    const isMid = index % 5 === 0
     ticks.push({
-      canvasPos,
-      size: isMajor ? rulerSize - 1 : isMid ? rulerSize * 0.55 : rulerSize * 0.1,
-      label: isMajor ? String(canvasPos) : undefined,
+      value,
+      position: origin + value * scale,
+      size: RULER_SIZE * (isMajor ? 0.95 : isMid ? 0.5 : 0.25),
+      label: isMajor ? String(value) : undefined,
     })
   }
 
   return ticks
 }
 
-export const Rule: FC<RuleProps> = ({width, height, offsetX = 0, offsetY = 0}) => {
-  const originX = Math.max(0, -offsetX)
-  const originY = Math.max(0, -offsetY)
-
-  const viewMinX = -originX
-  const viewMaxX = width - originX
-  const viewMinY = -originY
-  const viewMaxY = height - originY
-
-  const horizontalTicks = useMemo(
-    () => buildTicks(viewMinX, viewMaxX, RULER_SIZE),
-    [viewMinX, viewMaxX],
-  )
-
-  const verticalTicks = useMemo(
-    () => buildTicks(viewMinY, viewMaxY, RULER_SIZE),
-    [viewMinY, viewMaxY],
-  )
-
-  const toStageX = (canvasX: number) => originX + canvasX
-  const toStageY = (canvasY: number) => originY + canvasY
+export const Rule: FC<RuleProps> = ({width, height, scale, x: originX, y: originY}) => {
+  const horizontalTicks = useMemo(() => buildTicks(originX, width, scale), [originX, width, scale])
+  const verticalTicks = useMemo(() => buildTicks(originY, height, scale), [originY, height, scale])
 
   return (
     <Layer listening={false}>
@@ -75,28 +66,16 @@ export const Rule: FC<RuleProps> = ({width, height, offsetX = 0, offsetY = 0}) =
       <Line points={[0, RULER_SIZE, width, RULER_SIZE]} stroke={RULER_BORDER} strokeWidth={1}/>
       <Line points={[RULER_SIZE, 0, RULER_SIZE, height]} stroke={RULER_BORDER} strokeWidth={1}/>
 
-      <Line
-        points={[toStageX(0), 0, toStageX(0), RULER_SIZE]}
-        stroke={ORIGIN_COLOR}
-        strokeWidth={1}
-      />
-      <Line
-        points={[0, toStageY(0), RULER_SIZE, toStageY(0)]}
-        stroke={ORIGIN_COLOR}
-        strokeWidth={1}
-      />
-
       <Group>
-        {horizontalTicks.map(({canvasPos, size, label}) => {
-          const x = toStageX(canvasPos)
+        {horizontalTicks.map(({value, position: x, size, label}) => {
           return (
-            <Group key={`h-${canvasPos}`}>
+            <Group key={`h-${value}`}>
               <Line
                 points={[x, RULER_SIZE, x, RULER_SIZE - size]}
-                stroke={canvasPos === 0 ? ORIGIN_COLOR : TICK_COLOR}
+                stroke={value === 0 ? ORIGIN_COLOR : TICK_COLOR}
                 strokeWidth={0.5}
               />
-              {label !== undefined && x >= RULER_SIZE && (
+              {label !== undefined && (
                 <Text
                   x={x + 1}
                   y={0}
@@ -111,16 +90,15 @@ export const Rule: FC<RuleProps> = ({width, height, offsetX = 0, offsetY = 0}) =
       </Group>
 
       <Group>
-        {verticalTicks.map(({canvasPos, size, label}) => {
-          const y = toStageY(canvasPos)
+        {verticalTicks.map(({value, position: y, size, label}) => {
           return (
-            <Group key={`v-${canvasPos}`}>
+            <Group key={`v-${value}`}>
               <Line
                 points={[RULER_SIZE, y, RULER_SIZE - size, y]}
-                stroke={canvasPos === 0 ? ORIGIN_COLOR : TICK_COLOR}
+                stroke={value === 0 ? ORIGIN_COLOR : TICK_COLOR}
                 strokeWidth={0.5}
               />
-              {label !== undefined && y >= RULER_SIZE && (
+              {label !== undefined && (
                 <Text
                   x={4}
                   y={y - 2}
