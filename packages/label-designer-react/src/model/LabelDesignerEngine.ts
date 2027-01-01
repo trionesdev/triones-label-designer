@@ -4,8 +4,10 @@ import Konva from "konva";
 import {Barcode, Circle, Image, LucideText, Minus, QrCode, RectangleHorizontal} from "lucide-react"
 import {Operation} from "./Operation";
 import {Viewport} from "./Viewport";
-import {printImage} from "./printImage";
-import {IResource, LdFC} from "../types";
+import {RenderStatus} from "./RenderStatus";
+import {printImages} from "./printImages";
+import {define, observable} from "@formily/reactive";
+import {ILabelField, IResource, LdFC} from "../types";
 import {MM_PER_INCH} from "../util/unit-utils";
 
 export type DesignerIcon = React.ComponentType<{ size?: number | string }>
@@ -30,11 +32,15 @@ export class LabelDesignerEngine {
 
   operation: Operation
   viewport = new Viewport()
+  renderStatus = new RenderStatus()
+  /** 可供组件绑定的业务字段 */
+  fields: ILabelField[] = []
   /** 标签内容所在图层，由 ViewportWidget 挂载时设置 */
   contentLayer: Konva.Layer | null = null
 
   constructor() {
     this.operation = new Operation({engine: this})
+    define(this, {fields: observable.ref})
   }
 
   /** 缩放画布以完整显示标签 */
@@ -59,6 +65,11 @@ export class LabelDesignerEngine {
       stage.add(this.contentLayer.clone({x: 0, y: 0, scaleX: scale, scaleY: scale}))
       // 不用 stage.toDataURL：含跨域图片时它会吞掉异常并返回空字符串
       return stage.toCanvas({pixelRatio: 1}).toDataURL()
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'SecurityError') {
+        throw new Error('标签中的图片不允许跨域读取，无法导出或打印，请改用本地图片')
+      }
+      throw e
     } finally {
       stage.destroy()
     }
@@ -67,7 +78,7 @@ export class LabelDesignerEngine {
   /** 调起浏览器打印，纸张尺寸为标签尺寸 */
   async print({dpi = 600}: IExportImageOptions = {}) {
     const {w, h} = this.operation.tree.props
-    await printImage(this.toDataURL({dpi}), w, h)
+    await printImages([this.toDataURL({dpi})], w, h)
   }
 
   registerIcons(icons: Record<string, DesignerIcon>) {

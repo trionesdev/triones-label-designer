@@ -1,5 +1,5 @@
 import './App.css'
-import type {ILdSchema} from "@trionesdev/label-designer-react";
+import type {ILabelField, ILdSchema} from "@trionesdev/label-designer-react";
 import {
   LabelDesigner,
   StudioPanel,
@@ -18,8 +18,17 @@ import {
 import {useState} from "react";
 import {AntdSettingsPanel} from "./AntdSettingsPanel.tsx";
 import {SchemaDialog} from "./SchemaDialog.tsx";
+import {BatchPrintDialog} from "./BatchPrintDialog.tsx";
 
 const STORAGE_KEY = 'label-designer-demo'
+
+// 实际项目中由业务提供
+const FIELDS: ILabelField[] = [
+  {label: '资产名称', value: 'assetName'},
+  {label: '资产编号', value: 'assetNo'},
+  {label: '使用人', value: 'user.name'},
+  {label: '图片', value: 'photo'},
+]
 
 // 坐标与尺寸单位均为 mm
 const DEFAULT_LABEL: ILdSchema = {
@@ -40,6 +49,7 @@ const DEFAULT_LABEL: ILdSchema = {
     },
     {
       'component-name': 'Barcode',
+      field: 'assetNo',
       x: 5,
       y: 35,
       'component-props': {value: 'ZC20260001', w: 55, h: 18}
@@ -68,13 +78,14 @@ function App() {
   }
 
   return (
-    <LabelDesigner value={data} onChange={handleChange}>
+    <LabelDesigner value={data} onChange={handleChange} fields={FIELDS}>
       <StudioPanel>
         <ResourcesPanel>
           <ResourceGroup title={`组件`} columns={2} sources={[Text, Rect, Circle, QrCode, Barcode, Image, Line]}/>
         </ResourcesPanel>
         <WorkbenchPanel components={{Label, Text, Rect, Circle, QrCode, Barcode, Image, Line}}>
           <ToolbarWidget>
+            <BatchPrintDialog template={data}/>
             <SchemaDialog value={data}/>
             <button type="button" onClick={() => handleChange(DEFAULT_LABEL)}>重置示例</button>
           </ToolbarWidget>

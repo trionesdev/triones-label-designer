@@ -1,7 +1,7 @@
 import React, {FC, useEffect, useMemo} from "react";
-import {useOperation} from "../hooks";
+import {useLabelDesigner} from "../hooks";
 import {observer} from "@formily/reactive-react";
-import {createSchemaField, FormProvider} from "@formily/react";
+import {createSchemaField, FormProvider, ISchema} from "@formily/react";
 import styled from "@emotion/styled";
 import {createForm, onFieldInputValueChange} from "@formily/core";
 import {toJS} from "@formily/reactive";
@@ -77,14 +77,37 @@ const Panel = styled.div`
   }
 `
 
+/** 有值的组件在“内容”区块末尾追加的绑定字段选择，选项在运行时设置 */
+const bindFieldSchema: ISchema = {
+  type: 'object',
+  properties: {
+    field: {
+      type: 'string',
+      title: '绑定字段',
+      'x-decorator': 'FormItem',
+      'x-decorator-props': {extra: '渲染时取该字段的值，取不到则显示上方内容'},
+      'x-component': 'Select',
+      'x-component-props': {allowClear: true, placeholder: '不绑定'},
+    },
+  },
+}
+
 const SchemaField = createSchemaField({
   components: {ImageSourceInput},
 });
 
 export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps, children}) => {
-  const operation = useOperation()!
+  const {operation, fields} = useLabelDesigner()!
   const settingsNode = operation.selectionNode || operation.tree
   const {values, valueSchema} = settingsNode
+  const {field: boundField} = values
+
+  const fieldOptions = useMemo(() => {
+    // 已绑定的字段不在选项中时仍要显示出来，避免用户误以为没有绑定
+    const missing = boundField && !fields.some(({value}) => value === boundField)
+    return missing ? [...fields, {label: `${boundField}（字段不存在）`, value: boundField}] : fields
+  }, [fields, boundField])
+  const bindable = !!valueSchema && fieldOptions.length > 0
 
   const form = useMemo(() => createForm({
     initialValues: settingsNode.values,
@@ -100,8 +123,16 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
 
   // 画布 → 表单：拖拽、缩放、旋转等操作后同步显示
   useEffect(() => {
-    form.setValues(values)
+    // 覆盖而非合并，撤销后被移除的属性才会从表单中清掉
+    form.setValues(values, 'overwrite')
   }, [form, settingsNode.x, settingsNode.y, settingsNode.schema])
+
+  useEffect(() => {
+    if (!bindable) return
+    form.setFieldState('field', (state) => {
+      state.dataSource = fieldOptions
+    })
+  }, [form, bindable, fieldOptions])
 
   /**
    * 如果有Form组件，则使用Form组件包裹，如果没有则使用FormProvider包裹
@@ -129,6 +160,7 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
             {valueSchema && <section className={`settings-section`}>
               <h3 className={`settings-section-title`}>内容</h3>
               <SchemaField components={components} schema={valueSchema}/>
+              {bindable && <SchemaField components={components} schema={bindFieldSchema}/>}
             </section>}
             <section className={`settings-section`}>
               <h3 className={`settings-section-title`}>属性</h3>

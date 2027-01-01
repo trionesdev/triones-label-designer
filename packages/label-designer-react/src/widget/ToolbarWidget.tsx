@@ -123,8 +123,7 @@ export const ToolbarWidget: FC<PropsWithChildren<ToolbarWidgetProps>> = observer
     try {
       await action()
     } catch (e) {
-      const tainted = e instanceof DOMException && e.name === 'SecurityError'
-      onError(tainted ? new Error('标签中的图片不允许跨域读取，无法导出或打印，请改用本地图片') : e as Error)
+      onError(e as Error)
     }
   }
 

@@ -4,6 +4,7 @@ import React from "react";
 import {DEFAULT_IMAGE_SRC} from "./defaultImageSrc";
 import {useImageSource} from "./useImageSource";
 import {DesignerCore} from "../../externals";
+import {useRenderLoading} from "../../hooks";
 import {BoxNode, boxFields, InvalidContent, rotationField} from "../common";
 
 type ImageProps = {
@@ -13,6 +14,8 @@ type ImageProps = {
   h?: number,
   rotation?: number
   /** 图片地址或 data URL */
+  value?: string
+  /** @deprecated 使用 value，仅用于读取旧数据 */
   src?: string
 }
 
@@ -21,14 +24,16 @@ export const Image: LdFC<ImageProps> = ({
                                           w = 20,
                                           h = 15,
                                           rotation,
-                                          src = DEFAULT_IMAGE_SRC,
+                                          value,
+                                          src,
                                         }) => {
-  const image = useImageSource(src)
+  const {image, loading} = useImageSource(value || src || DEFAULT_IMAGE_SRC)
+  useRenderLoading(loading)
   return (
     <BoxNode x={x} y={y} w={w} h={h} rotation={rotation}>
       {(width, height) => image
         ? <KonvaImage image={image} width={width} height={height}/>
-        : <InvalidContent w={width} h={height} message="图片未加载"/>}
+        : !loading && <InvalidContent w={width} h={height} message="图片加载失败"/>}
     </BoxNode>
   )
 }
@@ -49,7 +54,7 @@ Image.Resource = DesignerCore.createResource([
       valueSchema: {
         type: 'object',
         properties: {
-          src: {
+          value: {
             type: 'string',
             title: '图片',
             'x-decorator': 'FormItem',

@@ -7,6 +7,7 @@ export * from "./resources"
 export * from "./LdSchema"
 export * from "./types"
 export * from "./externals"
+export * from "./render"
 export * from "./hooks"
 
 export * from "./model/LabelDesignerEngine"

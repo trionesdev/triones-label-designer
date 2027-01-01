@@ -48,7 +48,56 @@ const App = () => {
 - `w` / `h` 是旋转后的外框尺寸，`rotation` 仅支持 0 / 90 / 180 / 270。
 - 直线以 `x` / `y` 为起点，`endX` / `endY` 为终点相对起点的偏移。
 
-## 导出与打印
+## 绑定业务数据
+
+设计器保存的是模板。通过 `fields` 传入可选字段后，文本、条形码、二维码、图片的“内容”区块会出现“绑定字段”，可以不选：
+
+```tsx
+<LabelDesigner
+  value={template}
+  onChange={setTemplate}
+  fields={[
+    {label: '资产编号', value: 'assetNo'},
+    {label: '使用人', value: 'user.name'},
+  ]}
+/>
+```
+
+绑定关系保存在节点的 `field` 上。渲染前用 `fillTemplate` 填充，每个对象对应一张标签，模板本身不会被修改：
+
+```ts
+const labels = dataList.map((data) => fillTemplate(template, data))
+```
+
+- 字段值为文本、数字或布尔值时，替换组件的 `value`；空字符串也算有效值。
+- 取不到值（字段不存在、`null`、`undefined` 或对象）时，保留组件自身的内容作为默认值。
+
+## 批量打印
+
+业务页面无需打开设计器，直接传入模板和数据，每个对象打印一页：
+
+```tsx
+import {LabelPreview, LabelRenderError, printLabels, renderLabels} from "@trionesdev/label-designer-react";
+
+try {
+  await printLabels({template, dataList})
+} catch (e) {
+  if (e instanceof LabelRenderError) {
+    e.problems // [{index: 2, message: '条形码：内容不符合 CODE128 格式'}]
+  }
+}
+
+const images = await renderLabels({template, dataList, dpi: 300})  // 只生成 PNG data URL
+
+<LabelPreview template={template} data={data} width={300}/>        // 只读预览，带打印按钮
+```
+
+- 全部标签检查通过后才会调起打印。条码 / 二维码内容无效、图片加载失败或不支持 CORS 时抛出 `LabelRenderError`，整批不打印。
+- `LabelPreview` 的打印按钮只打印当前这一张；`printable={false}` 可隐藏，`onError` 可自定义失败提示（默认弹窗）。
+- 内置组件无需传入；使用了自定义组件时通过 `components` 提供。
+- 自定义组件有异步内容时调用 `useRenderLoading(loading)`，内容无效时渲染 `InvalidContent` 或调用 `useRenderProblem(message)`。
+
+## 设计器内导出与打印
 
 `ToolbarWidget` 已内置导出和打印按钮。需要在组件外调用时，传入自己的引擎实例：
 
@@ -94,6 +143,7 @@ Star.Resource = DesignerCore.createResource([{
   schema: {'component-name': 'Star', 'component-props': {w: 20, h: 20}},
   designerProps: {
     // 可选：由值决定显示的组件在此定义“内容”区块，不设置则面板只显示“属性”
+    // 内容保存在 value 属性中即可支持绑定字段
     valueSchema: {type: 'object', properties: {/* Formily Schema */}},
     propsSchema: {type: 'object', properties: {/* Formily Schema */}},
   },

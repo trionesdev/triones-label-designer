@@ -91,12 +91,12 @@ export class TreeNode {
     return {...this.defaultProps, ...this.schema['component-props']}
   }
 
-  /** 供设置面板使用的表单值：组件属性 + 坐标 */
+  /** 供设置面板使用的表单值：组件属性 + 坐标 + 绑定字段 */
   get values(): Record<string, any> {
-    return {...this.props, x: this.x, y: this.y}
+    return {...this.props, x: this.x, y: this.y, field: this.schema.field}
   }
 
-  /** 更新组件属性或坐标 */
+  /** 更新组件属性、坐标或绑定字段 */
   update(patch: Record<string, any>) {
     const next: Record<string, any> = {}
     Object.entries(patch).forEach(([key, value]) => {
@@ -121,10 +121,11 @@ export class TreeNode {
       })
     }
 
-    const {x, y, ...props} = next
+    const {x, y, field, ...props} = next
     batch(() => {
       if (x !== undefined) this.x = x
       if (y !== undefined) this.y = y
+      if ('field' in next) this.schema = omitBy({...this.schema, field}, isUndefined) as ILdSchema
       if (Object.keys(props).length > 0) {
         this.schema = {
           ...this.schema,
