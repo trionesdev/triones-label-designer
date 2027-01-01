@@ -157,6 +157,11 @@ export class TreeNode {
     return this.resource?.designerProps?.propsSchema || {}
   }
 
+  /** 内容（值）表单；没有值的组件返回 undefined */
+  get valueSchema(): ISchema | undefined {
+    return this.resource?.designerProps?.valueSchema
+  }
+
   get defaultProps() {
     return this.resource?.designerProps?.defaultProps
   }

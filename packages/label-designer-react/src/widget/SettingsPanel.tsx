@@ -58,9 +58,19 @@ const Panel = styled.div`
         min-height: 0;
         overflow-y: auto;
 
-        .props-form {
-          padding-inline: 20px;
-          padding-block: 20px;
+        .settings-section {
+          padding: 16px 20px 0;
+
+          & + .settings-section {
+            border-top: 1px solid #ebeef5;
+          }
+
+          &-title {
+            margin: 0 0 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: inherit;
+          }
         }
       }
     }
@@ -74,7 +84,7 @@ const SchemaField = createSchemaField({
 export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className, components, formProps, children}) => {
   const operation = useOperation()!
   const settingsNode = operation.selectionNode || operation.tree
-  const {values} = settingsNode
+  const {values, valueSchema} = settingsNode
 
   const form = useMemo(() => createForm({
     initialValues: settingsNode.values,
@@ -109,20 +119,22 @@ export const SettingsPanel: FC<SettingsPanelWidgetProps> = observer(({className,
   return <Panel className={className}>
     <div className={`settings-header`}>
       <div className={`settings-header-title`}>
-        {settingsNode.title}属性
+        {settingsNode.title}
       </div>
     </div>
     <div className={`settings-body`}>
       <div className={`form-wrapper`}>
         <div className={`form-content`}>
-          <div className={`props-form`}>
-            {formRender(
-              <SchemaField
-                components={components}
-                schema={settingsNode.designerProps}
-              />,
-            )}
-          </div>
+          {formRender(<>
+            {valueSchema && <section className={`settings-section`}>
+              <h3 className={`settings-section-title`}>内容</h3>
+              <SchemaField components={components} schema={valueSchema}/>
+            </section>}
+            <section className={`settings-section`}>
+              <h3 className={`settings-section-title`}>属性</h3>
+              <SchemaField components={components} schema={settingsNode.designerProps}/>
+            </section>
+          </>)}
         </div>
       </div>
 

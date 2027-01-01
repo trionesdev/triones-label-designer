@@ -79,10 +79,15 @@ QrCode.Resource = DesignerCore.createResource([
       }
     },
     designerProps: {
-      propsSchema: {
+      valueSchema: {
         type: 'object',
         properties: {
           value: textAreaField('二维码内容'),
+        },
+      },
+      propsSchema: {
+        type: 'object',
+        properties: {
           errorCorrectionLevel: selectField('容错级别', [
             {label: 'L (7%)', value: 'L'},
             {label: 'M (15%)', value: 'M'},

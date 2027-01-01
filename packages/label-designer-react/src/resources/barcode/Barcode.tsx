@@ -112,10 +112,15 @@ Barcode.Resource = DesignerCore.createResource([
       }
     },
     designerProps: {
-      propsSchema: {
+      valueSchema: {
         type: 'object',
         properties: {
           value: inputField('条形码内容'),
+        },
+      },
+      propsSchema: {
+        type: 'object',
+        properties: {
           format: selectField('编码格式', FORMATS),
           displayValue: switchField('显示文本'),
           fontSize: numberField('文本字号 (pt)', {min: 1, step: 0.5}),

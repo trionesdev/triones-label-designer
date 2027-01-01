@@ -46,7 +46,7 @@ Image.Resource = DesignerCore.createResource([
       }
     },
     designerProps: {
-      propsSchema: {
+      valueSchema: {
         type: 'object',
         properties: {
           src: {
@@ -55,6 +55,11 @@ Image.Resource = DesignerCore.createResource([
             'x-decorator': 'FormItem',
             'x-component': 'ImageSourceInput',
           },
+        },
+      },
+      propsSchema: {
+        type: 'object',
+        properties: {
           ...boxFields,
           rotation: rotationField,
         },

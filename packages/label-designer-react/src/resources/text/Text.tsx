@@ -60,10 +60,15 @@ Text.Resource = DesignerCore.createResource([
       }
     },
     designerProps: {
-      propsSchema: {
+      valueSchema: {
         type: 'object',
         properties: {
           text: textAreaField('文本内容'),
+        },
+      },
+      propsSchema: {
+        type: 'object',
+        properties: {
           fontSize: numberField('字号 (pt)', {min: 1, step: 0.5}),
           fontFamily: inputField('字体'),
           fontWeight: selectField('字重', [

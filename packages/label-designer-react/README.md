@@ -92,7 +92,11 @@ Star.Resource = DesignerCore.createResource([{
   name: 'Star',
   title: '自定义',
   schema: {'component-name': 'Star', 'component-props': {w: 20, h: 20}},
-  designerProps: {propsSchema: {type: 'object', properties: {/* Formily Schema */}}},
+  designerProps: {
+    // 可选：由值决定显示的组件在此定义“内容”区块，不设置则面板只显示“属性”
+    valueSchema: {type: 'object', properties: {/* Formily Schema */}},
+    propsSchema: {type: 'object', properties: {/* Formily Schema */}},
+  },
   transformer: {type: 'plane'},
 }])
 ```

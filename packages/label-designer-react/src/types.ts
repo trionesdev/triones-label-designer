@@ -10,6 +10,9 @@ export interface IResource {
   icon?: string;
   schema?: ILdSchema,
   designerProps?: {
+    /** 内容（值）表单，用于文本、条码等由值决定显示的组件；不设置则面板只显示属性 */
+    valueSchema?: ISchema
+    /** 属性表单 */
     propsSchema?: ISchema
     defaultProps?: any
   },
