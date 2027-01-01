@@ -2,6 +2,8 @@
 
 基于 React 与 Konva 的标签打印设计器：拖拽排版，编辑属性，按物理尺寸导出或打印。
 
+[在线体验](https://trionesdev.github.io/triones-label-designer/)
+
 ## 功能
 
 - **组件**：文本、矩形、圆形、直线、条形码、二维码、图片，并支持自定义组件
@@ -38,6 +40,8 @@ pnpm --filter label-designer-react-demo dev
 | `pnpm run build` | 按依赖顺序构建所有包和示例 |
 | `pnpm run check:types` | 检查 React 包的类型，需先构建 core |
 | `pnpm --filter label-designer-react-demo lint` | 检查示例代码 |
+
+推送到 `main` 后，[GitHub Actions](.github/workflows/gh-pages.yml) 会自动构建示例并发布到在线体验页面。
 
 ## 发布
 
